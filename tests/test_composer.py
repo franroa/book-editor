@@ -281,3 +281,52 @@ def test_justify_last_line_is_left_aligned(cfg_draft):
         f"expected near left-align start x={left_leftmost} (±{tolerance}px). "
         f"Last line of justified text is not left-aligned (ax-centering bug)."
     )
+
+
+def test_render_spread_bleed_offset_applied(tmp_path, cfg_final):
+    """In final (bleed) mode, render_spread must apply self.offset when
+    positioning text, not hard-coded offset=0.
+
+    Strategy: render a spread in final (bleed) mode with text_position='top_left'.
+    After fix, the text should start at row >= self.offset (bleed offset).
+    With the bug (offset=0), text starts at row 0.
+    """
+    import numpy as np
+    from composer import Composer, PageConfig
+
+    cfg_final_local = PageConfig(dpi=300, bleed=True, colorspace="sRGB")
+    c_final = Composer(cfg_final_local)
+
+    final_w = c_final.canvas_px[0] * 2
+    final_img_path = tmp_path / "spread_final.png"
+    Image.new("RGB", (final_w, c_final.canvas_px[1]), (200, 200, 200)).save(
+        final_img_path
+    )
+
+    page = {
+        "image": str(final_img_path),
+        "text": "Spread text",
+        "font_size": 30,
+        "text_color": [0, 0, 0],
+        "text_opacity": 1.0,
+        "text_position": "top_left",
+        "text_margin": 0,
+    }
+
+    left_final, _ = c_final.render_spread(page)
+
+    assert c_final.offset > 0, "Final mode must have non-zero bleed offset"
+
+    arr_final = np.array(left_final.convert("L"))
+    dark_rows_final = np.where((arr_final < 100).any(axis=1))[0]
+
+    if len(dark_rows_final) == 0:
+        pytest.skip("No dark pixels found — image/font combination not rendering text")
+
+    top_final = int(dark_rows_final[0])
+
+    assert top_final >= c_final.offset - 5, (
+        f"Spread text in final mode starts at row {top_final}, "
+        f"expected >= {c_final.offset - 5} (bleed offset ~{c_final.offset}px). "
+        f"offset=0 bug not fixed."
+    )

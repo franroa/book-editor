@@ -548,7 +548,7 @@ class Composer:
                 text_box_width=0.75,
                 text_background=None,
                 page_size=(double_w, self.canvas_px[1]),
-                offset=0,
+                offset=self.offset,
                 font_default=self.cfg.font_default,
             )
 
