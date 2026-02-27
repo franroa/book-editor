@@ -195,3 +195,89 @@ def test_render_text_at_y_center_block_anchored_to_box(cfg_draft):
         f"(tolerance ±{tolerance}px). "
         f"_render_text_at_y box_x uses total_text_w instead of max_text_w."
     )
+
+
+def test_justify_last_line_is_left_aligned(cfg_draft):
+    """The last line of justify-aligned text must be left-aligned (flush left),
+    not centred or right-aligned.
+
+    Render two lines with text_align='justify'. The second (last) line should
+    start at the left edge of the text box, not shifted right via ax-centering.
+
+    Strategy: place text at start_y=50 so line 1 occupies ~rows 50-100 and
+    line 2 ("Short") occupies ~rows 100-150 — well above the halfway mark.
+    We scan rows 100-200 to isolate the last line only.
+    """
+    import numpy as np
+    from composer import _render_text_at_y
+
+    page_w = 1275
+    box_fraction = 0.80
+    margin = 60
+    font_size = 40
+    line_height = font_size + max(4, font_size // 6)  # ~47 px
+
+    # Row where last line ("Short") starts: start_y + 1 * line_height
+    start_y = 50
+    last_line_y = start_y + line_height  # ~97
+    scan_top = last_line_y - 5  # a few px above last line
+    scan_bottom = last_line_y + font_size + 20  # well below last line
+
+    canvas = Image.new("RGB", (page_w, page_w), (0, 0, 0))
+    text = "Alpha Beta Gamma Delta Epsilon Zeta\nShort"
+    _render_text_at_y(
+        canvas=canvas,
+        text=text,
+        font_path=None,
+        font_size=font_size,
+        text_color=(255, 255, 255),
+        text_position="center",
+        text_margin=margin,
+        text_box_width=box_fraction,
+        page_size=(page_w, page_w),
+        offset=0,
+        font_default="fonts/Escolar_G.TTF",
+        start_y=start_y,
+        text_align="justify",
+    )
+
+    # Reference: left-aligned "Short" alone at same position
+    canvas_left = Image.new("RGB", (page_w, page_w), (0, 0, 0))
+    _render_text_at_y(
+        canvas=canvas_left,
+        text="Short",
+        font_path=None,
+        font_size=font_size,
+        text_color=(255, 255, 255),
+        text_position="center",
+        text_margin=margin,
+        text_box_width=box_fraction,
+        page_size=(page_w, page_w),
+        offset=0,
+        font_default="fonts/Escolar_G.TTF",
+        start_y=last_line_y,
+        text_align="left",
+    )
+
+    arr = np.array(canvas)
+    arr_left = np.array(canvas_left)
+
+    # Scan only the last-line band
+    band_justify = arr[scan_top:scan_bottom, :, 0] > 128
+    band_left = arr_left[scan_top:scan_bottom, :, 0] > 128
+
+    justify_cols = np.where(band_justify.any(axis=0))[0]
+    left_cols = np.where(band_left.any(axis=0))[0]
+
+    assert len(justify_cols) > 0, "No text pixels found in justify last-line band"
+    assert len(left_cols) > 0, "No text pixels found in left-align band"
+
+    justify_leftmost = int(justify_cols[0])
+    left_leftmost = int(left_cols[0])
+
+    tolerance = 5  # pixels
+    assert abs(justify_leftmost - left_leftmost) <= tolerance, (
+        f"justify last line starts at x={justify_leftmost}, "
+        f"expected near left-align start x={left_leftmost} (±{tolerance}px). "
+        f"Last line of justified text is not left-aligned (ax-centering bug)."
+    )

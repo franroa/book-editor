@@ -322,6 +322,9 @@ def _render_text_at_y(
                 continue
             else:
                 lx = cx
+        elif text_align == "justify":
+            # Last line of a justified paragraph must be left-aligned
+            lx = cx
         else:
             # Fall back to ax-based positioning (original behaviour)
             if ax == 0.5:
