@@ -1,0 +1,25 @@
+# Global constants — do not change without updating build.py
+
+page:
+  width_pt: 612        # 8.5" × 72 pt/in
+  height_pt: 612
+  bleed_pt: 8.5        # 3 mm ≈ 8.504 pt
+
+draft:
+  dpi: 150
+  colorspace: sRGB
+
+final:
+  dpi: 300
+  colorspace: CMYK
+  icc_profile: icc/ISOcoated_v2_300_eci.icc
+
+defaults:
+  font: fonts/Lora-Regular.ttf
+  font_size: 24
+  text_color: [255, 255, 255]
+  text_opacity: 0.85
+  text_position: bottom_center
+  text_margin: 40
+  text_box_width: 0.75
+  background_color: [245, 240, 230]

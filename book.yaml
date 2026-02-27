@@ -1,0 +1,290 @@
+title: "La Aventura de Juan José y Sonic"
+author: "Fran García"
+
+pages:
+
+  - type: cover
+    side: front
+    image: images/cover.tif
+    title: "La Aventura de Juan José y Sonic"
+    author: "Fran García"
+    font_title: fonts/Lora-Bold.ttf
+    font_size_title: 40
+    text_color: [255, 252, 240]
+    text_opacity: 0.95
+    text_position: bottom_center
+    text_margin: 60
+
+  - type: image_with_text
+    image: images/page01.tif
+    text: "Al amanecer, el amigo azul, Sonic, aparece muy alegre.\nJuan José y él avanzan a la aventura andando."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page02.tif
+    text: "Bajo el cielo, en su Base, el malvado Braun Eggman\nbusca el brillante botín."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page03.tif
+    text: "Eggman le cuenta un cuento mentiroso a Knuckles.\n«¡Carga con coraje contra el culpable!»."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page04.tif
+    text: "El duro Knuckles da un golpe, pero Sonic dice: «¡Detente!»,\ny defende a su amigo del daño."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page05.tif
+    text: "Knuckles es muy fuerte. Él empuja a Sonic y le quit-a el cristal\na Juan José, cayendo en el engaño."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page06.tif
+    text: "Eggman festeja su feroz falsedad. Sube feliz a su nave\nfantástica con el fabuloso cristal."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page07.tif
+    text: "Juan José está gimiendo grave, pero se siente guerrero.\nÉl grita: «¡Tengo que recuperar mi cristal!»."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page08.tif
+    text: "Juan José y Sonic entran en la base.\n¡Son nuestros héroes heroicos de esta historia!"
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page09.tif
+    text: "Juan José tiene un ingenio increíble. Él usa un espejo pequeño\npara impactar e ingeniar un truco."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page10.tif
+    text: "Junto a Knuckles, Juan José le dice: «Juegas con la verdad.\nEggman te usó. Juntos venceremos»."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page11.tif
+    text: "Knuckles siente el error kilo a kilo. Se da cuenta de su error\ny devuelve el cristal a Juan José."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page12.tif
+    text: "Juan José toma el cristal.\n¡Su luz limpia brilla linda y libre más que nunca!"
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page13.tif
+    text: "Mientras Eggman mira, su miedo está marchito.\n¡Se mueve malo y miserable por la misión!"
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page14.tif
+    text: "Nuestras nuevas nociones son de nobleza.\nKnuckles no dejará que Eggman gane nunca."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page15.tif
+    text: "Juan José tiene un plan. Él pinta ñandúes y les ofrece ñoquis\na los robots. ¡Qué ñapa!"
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page16.tif
+    text: "Sonic observa y Knuckles ofensivo obligan a la máquina.\n¡El orden es obtenido!"
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page17.tif
+    text: "Eggman se escapa. Paz para siempre es la promesa.\n¡Paz prometida por pequeño Juan José!"
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page18.tif
+    text: "Queridos amigos, son quienes quieren y quitan el dolor.\n¡Qué querido es Knuckles ahora!"
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page19.tif
+    text: "Un respeto real por el rápido Sonic.\nKnuckles reconoce su regalo de risa."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page20.tif
+    text: "Seguros siempre con Sonic, el superhéroe.\nÉl salva el día. Sonrisas y sol siempre."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page21.tif
+    text: "El tesoro de todos toma tiempo. Todos trabajan juntos.\nEs un tesoro de todo corazón."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page22.tif
+    text: "Unidos para siempre, son únicos. Unidos usarán su fuerza\npara proteger el universo."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page23.tif
+    text: "La valentía verdadera del niño. Él ve la virtud en Knuckles.\nValentía que vale mucho."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page24.tif
+    text: "¡Comen wafles calientes con miel!\nQué rico postre tras la victoria de hoy."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page25.tif
+    text: "Exclaman: «¡Xilófono!» Ellos tocan música alegre\ncon el xilófono para celebrar."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page26.tif
+    text: "La noche llega. Juan José yace feliz en la hierba.\nYa no hay peligro. Y duermen."
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page27.tif
+    text: "La zona está en paz. El Dr. Eggman ya no está.\n¡Qué zona tan zen!"
+    font: fonts/Lora-Regular.ttf
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: cover
+    side: back
+    image: images/back_cover.tif
