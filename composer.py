@@ -381,6 +381,7 @@ class Composer:
                 page_size=self.page_px,
                 offset=self.offset,
                 font_default=self.cfg.font_default,
+                preserve_spaces=page.get("preserve_spaces"),
             )
         return canvas
 
@@ -504,7 +505,7 @@ class Composer:
                     preserve_spaces=(
                         para["preserve_spaces"] if "preserve_spaces" in para else None
                     ),
-                    text_align=para.get("text_align"),
+                    text_align=para.get("text_align", page.get("text_align")),
                 )
 
                 current_y += para_heights[idx]
@@ -527,6 +528,7 @@ class Composer:
                 page_size=self.page_px,
                 offset=self.offset,
                 font_default=self.cfg.font_default,
+                preserve_spaces=page.get("preserve_spaces"),
             )
         return canvas
 
@@ -556,6 +558,7 @@ class Composer:
                 page_size=(double_w, self.canvas_px[1]),
                 offset=self.offset,
                 font_default=self.cfg.font_default,
+                preserve_spaces=page.get("preserve_spaces"),
             )
 
         left = img.crop((0, 0, self.canvas_px[0], self.canvas_px[1]))

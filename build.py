@@ -7,7 +7,9 @@ Usage:
 
 from __future__ import annotations
 import argparse
+import copy
 import os
+import re
 import sys
 from typing import Any, Dict, List
 
@@ -39,6 +41,73 @@ _IMAGE_FIELDS = {
     "image_only": "image",
     "spread": "image",
 }
+
+
+def apply_global_defaults(book: Dict[str, Any]) -> Dict[str, Any]:
+    """Return a new book dict with global defaults merged into each page.
+
+    Keys in ``book["global"]`` are page types (hyphens and underscores are
+    treated as equivalent).  For each page the matching global entry supplies
+    default values; explicit page-level properties always take precedence.
+    The original *book* dict is never mutated.
+    """
+    book = copy.deepcopy(book)
+    globals_ = book.get("global", {})
+    if not globals_:
+        return book
+
+    # Normalise global keys once: "text-only" → "text_only"
+    normalised_globals: Dict[str, Dict[str, Any]] = {
+        k.replace("-", "_"): v for k, v in globals_.items()
+    }
+
+    new_pages = []
+    for page in book.get("pages", []):
+        page_type = page.get("type", "").replace("-", "_")
+        defaults = normalised_globals.get(page_type, {})
+        merged = {**defaults, **page}
+        new_pages.append(merged)
+
+    book["pages"] = new_pages
+    return book
+
+
+_SPACE_PATTERN = re.compile(r"(?<!\.) (?=\w)")
+
+
+def apply_space_between_words(text: str, n: int) -> str:
+    """Replace single spaces between words with *n* spaces.
+
+    Spaces that follow a sentence-ending period are left untouched so that
+    inter-sentence gaps are not affected.  All other single spaces immediately
+    before a word character are expanded to *n* spaces.
+    """
+    return _SPACE_PATTERN.sub(" " * n, text)
+
+
+def apply_space_between_words_to_book(book: Dict[str, Any]) -> Dict[str, Any]:
+    """Return a new book dict with ``space_between_words`` applied to all text fields.
+
+    For each page that carries a ``space_between_words`` key the transformation
+    is applied to:
+    - the top-level ``text`` field (if present), and
+    - each ``paragraphs[*].text`` field (if present).
+
+    The original *book* dict is never mutated.
+    """
+    book = copy.deepcopy(book)
+    for page in book.get("pages", []):
+        n = page.get("space_between_words")
+        if n is None:
+            continue
+        if "text" in page:
+            page["text"] = apply_space_between_words(page["text"], n)
+        page["preserve_spaces"] = True
+        for para in page.get("paragraphs", []):
+            if "text" in para:
+                para["text"] = apply_space_between_words(para["text"], n)
+            para["preserve_spaces"] = True
+    return book
 
 
 def validate_book(book: Dict[str, Any], check_files: bool = True) -> None:
@@ -148,6 +217,8 @@ def build(
     book = load_book(book_path)
 
     print(f"[book-editor] Validating {book_path}...")
+    book = apply_global_defaults(book)
+    book = apply_space_between_words_to_book(book)
     validate_book(book, check_files=True)
     print("[book-editor] Validation passed.")
 

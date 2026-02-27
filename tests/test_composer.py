@@ -417,3 +417,152 @@ def test_render_cover_title_and_author_do_not_overlap(tmp_path, cfg_draft):
 
     # Additionally: both text regions must be in the bottom half of the page
     assert text_rows[0] > 1275 // 2, "Text should be in the bottom half of the cover"
+
+
+def test_text_only_page_level_text_align_justify_is_applied(cfg_draft):
+    """page-level text_align must be passed down to paragraphs in render_text_only.
+
+    When text_align='justify' is set at the page level (not inside a paragraph),
+    justified text must produce different pixel output than left-aligned text.
+    The bug: para.get("text_align") ignores the page-level key, always returning
+    None, so justify is never applied.
+    """
+    import numpy as np
+
+    c = Composer(cfg_draft)
+
+    # text_box_width=0.55 forces the sentence onto 2 lines at font_size=30 on a
+    # 1275 px canvas, so the first (non-last) line is spread by justify but not
+    # by left — making the two renders pixel-distinct.
+    long_line = "The quick brown fox jumps over the lazy dog and runs away fast"
+
+    def make_page(align):
+        return {
+            "background_color": [255, 255, 255],
+            "vertical_align": "top",
+            "margin": 60,
+            "text_align": align,  # page-level — NOT inside paragraphs
+            "paragraphs": [
+                {
+                    "text": long_line,
+                    "font_size": 30,
+                    "text_color": [0, 0, 0],
+                    "text_box_width": 0.55,
+                    # deliberately NO text_align key here
+                }
+            ],
+        }
+
+    justify_img = c.render_text_only(make_page("justify"))
+    left_img = c.render_text_only(make_page("left"))
+
+    # Justified text must differ visibly from left-aligned text.
+    # (For a single short line that fits on one line they'd be identical,
+    # so the long_line above is chosen to wrap and produce intermediate lines
+    # that justify spreads out.)
+    assert justify_img.tobytes() != left_img.tobytes(), (
+        "page-level text_align='justify' produced the same image as 'left'; "
+        "the page-level text_align is not being passed to _render_text_at_y."
+    )
+
+
+# ---------------------------------------------------------------------------
+# preserve_spaces propagation through render methods
+# ---------------------------------------------------------------------------
+
+
+def test_render_image_with_text_respects_preserve_spaces(tmp_path, cfg_draft):
+    """render_image_with_text must pass preserve_spaces=True to _render_text_overlay
+    when the page dict has preserve_spaces=True.
+
+    Text with multiple spaces between words (e.g. 'word   word') must render
+    differently with preserve_spaces=True than without it, because _wrap_text
+    collapses multi-spaces when preserve_spaces=False.
+    """
+    img_path = tmp_path / "bg.png"
+    Image.new("RGB", (1275, 1275), (50, 50, 50)).save(img_path)
+    c = Composer(cfg_draft)
+
+    text_with_spaces = "word   word   word   word   word   word"
+
+    page_without = {
+        "image": str(img_path),
+        "text": text_with_spaces,
+        "font_size": 36,
+        "text_color": [255, 255, 255],
+        "text_opacity": 1.0,
+        "text_position": "center",
+        "text_margin": 40,
+        "text_box_width": 0.75,
+    }
+    page_with = {**page_without, "preserve_spaces": True}
+
+    img_without = c.render_image_with_text(page_without)
+    img_with = c.render_image_with_text(page_with)
+
+    assert img_without.tobytes() != img_with.tobytes(), (
+        "render_image_with_text produced identical output with and without "
+        "preserve_spaces=True; the flag is not being passed to _render_text_overlay."
+    )
+
+
+def test_render_text_only_plain_text_respects_preserve_spaces(cfg_draft):
+    """render_text_only (plain 'text' branch, no paragraphs) must pass
+    preserve_spaces=True to _render_text_overlay when preserve_spaces is set on
+    the page dict.
+    """
+    c = Composer(cfg_draft)
+
+    text_with_spaces = "word   word   word   word   word   word"
+
+    page_without = {
+        "text": text_with_spaces,
+        "font_size": 36,
+        "text_color": [40, 30, 20],
+        "background_color": [245, 240, 230],
+        "vertical_align": "center",
+        "margin": 60,
+    }
+    page_with = {**page_without, "preserve_spaces": True}
+
+    img_without = c.render_text_only(page_without)
+    img_with = c.render_text_only(page_with)
+
+    assert img_without.tobytes() != img_with.tobytes(), (
+        "render_text_only (plain text branch) produced identical output with and "
+        "without preserve_spaces=True; the flag is not being passed to _render_text_overlay."
+    )
+
+
+def test_render_spread_respects_preserve_spaces(tmp_path, cfg_draft):
+    """render_spread must pass preserve_spaces=True to _render_text_overlay
+    when the page dict has preserve_spaces=True.
+    """
+    # spread image: double-wide
+    img_path = tmp_path / "spread.png"
+    Image.new("RGB", (2550, 1275), (30, 30, 30)).save(img_path)
+    c = Composer(cfg_draft)
+
+    text_with_spaces = "word   word   word   word   word   word"
+
+    page_without = {
+        "image": str(img_path),
+        "text": text_with_spaces,
+        "font_size": 36,
+        "text_color": [255, 255, 255],
+        "text_opacity": 1.0,
+        "text_position": "center",
+        "text_margin": 40,
+    }
+    page_with = {**page_without, "preserve_spaces": True}
+
+    left_without, right_without = c.render_spread(page_without)
+    left_with, right_with = c.render_spread(page_with)
+
+    combined_without = left_without.tobytes() + right_without.tobytes()
+    combined_with = left_with.tobytes() + right_with.tobytes()
+
+    assert combined_without != combined_with, (
+        "render_spread produced identical output with and without "
+        "preserve_spaces=True; the flag is not being passed to _render_text_overlay."
+    )

@@ -1,7 +1,14 @@
+import copy
 import pytest
 import yaml
 from pathlib import Path
-from build import validate_book, BuildError
+from build import (
+    validate_book,
+    BuildError,
+    apply_global_defaults,
+    apply_space_between_words,
+    apply_space_between_words_to_book,
+)
 
 
 def test_validate_missing_front_cover():
@@ -116,3 +123,245 @@ def test_validate_book_rejects_invalid_vertical_align():
     }
     with pytest.raises(BuildError, match="vertical_align"):
         validate_book(book, check_files=False)
+
+
+# ---------------------------------------------------------------------------
+# apply_global_defaults tests
+# ---------------------------------------------------------------------------
+
+
+def test_global_defaults_applied_to_matching_page_type():
+    book = {
+        "global": {"text_only": {"font": "fonts/Lora-Regular.ttf", "font_size": 20}},
+        "pages": [
+            {"type": "cover", "side": "front", "image": "images/c.tif"},
+            {"type": "text_only", "text": "Hello"},
+        ],
+    }
+    result = apply_global_defaults(book)
+    text_page = result["pages"][1]
+    assert text_page["font"] == "fonts/Lora-Regular.ttf"
+    assert text_page["font_size"] == 20
+
+
+def test_page_properties_override_global_defaults():
+    book = {
+        "global": {"text_only": {"font": "fonts/Lora-Regular.ttf", "font_size": 20}},
+        "pages": [
+            {"type": "cover", "side": "front", "image": "images/c.tif"},
+            {"type": "text_only", "text": "Hello", "font_size": 36},
+        ],
+    }
+    result = apply_global_defaults(book)
+    text_page = result["pages"][1]
+    assert text_page["font_size"] == 36
+    assert text_page["font"] == "fonts/Lora-Regular.ttf"
+
+
+def test_page_with_no_matching_global_type_is_unchanged():
+    book = {
+        "global": {"text_only": {"font": "fonts/Lora-Regular.ttf"}},
+        "pages": [
+            {"type": "cover", "side": "front", "image": "images/c.tif"},
+            {"type": "image_only", "image": "images/p.tif"},
+        ],
+    }
+    result = apply_global_defaults(book)
+    image_page = result["pages"][1]
+    assert "font" not in image_page
+    assert image_page == {"type": "image_only", "image": "images/p.tif"}
+
+
+def test_global_key_with_hyphen_matches_page_type_with_underscore():
+    book = {
+        "global": {"text-only": {"font": "fonts/Lora-Bold.ttf"}},
+        "pages": [
+            {"type": "cover", "side": "front", "image": "images/c.tif"},
+            {"type": "text_only", "text": "Hello"},
+        ],
+    }
+    result = apply_global_defaults(book)
+    text_page = result["pages"][1]
+    assert text_page["font"] == "fonts/Lora-Bold.ttf"
+
+
+def test_apply_global_defaults_does_not_mutate_original_book():
+    book = {
+        "global": {"text_only": {"font": "fonts/Lora-Regular.ttf"}},
+        "pages": [
+            {"type": "cover", "side": "front", "image": "images/c.tif"},
+            {"type": "text_only", "text": "Hello"},
+        ],
+    }
+    original = copy.deepcopy(book)
+    apply_global_defaults(book)
+    assert book == original
+
+
+def test_apply_global_defaults_with_no_global_section_is_noop():
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "images/c.tif"},
+            {"type": "text_only", "text": "Hello"},
+        ]
+    }
+    result = apply_global_defaults(book)
+    assert result["pages"][1] == {"type": "text_only", "text": "Hello"}
+
+
+# ---------------------------------------------------------------------------
+# apply_space_between_words tests
+# ---------------------------------------------------------------------------
+
+
+def test_space_between_words_replaces_single_spaces():
+    assert apply_space_between_words("Hello world", 3) == "Hello   world"
+
+
+def test_space_between_words_n1_is_noop():
+    assert apply_space_between_words("Hello world", 1) == "Hello world"
+
+
+def test_space_between_words_does_not_affect_space_after_comma():
+    assert apply_space_between_words("Hello, world", 3) == "Hello,   world"
+
+
+def test_space_between_words_does_not_affect_space_after_period():
+    # period is not \w so the space after it is not matched
+    assert apply_space_between_words("End. Start again", 3) == "End. Start   again"
+
+
+def test_space_between_words_multiple_word_gaps():
+    result = apply_space_between_words("one two three", 2)
+    assert result == "one  two  three"
+
+
+def test_space_between_words_empty_string():
+    assert apply_space_between_words("", 3) == ""
+
+
+# ---------------------------------------------------------------------------
+# apply_space_between_words_to_book tests
+# ---------------------------------------------------------------------------
+
+
+def test_space_between_words_transforms_top_level_text():
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "c.tif"},
+            {
+                "type": "image_with_text",
+                "image": "p.tif",
+                "text": "Hello world",
+                "space_between_words": 3,
+            },
+        ]
+    }
+    result = apply_space_between_words_to_book(book)
+    assert result["pages"][1]["text"] == "Hello   world"
+
+
+def test_space_between_words_transforms_paragraph_text():
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "c.tif"},
+            {
+                "type": "text_only",
+                "space_between_words": 2,
+                "paragraphs": [
+                    {"text": "one two"},
+                    {"text": "three four"},
+                ],
+            },
+        ]
+    }
+    result = apply_space_between_words_to_book(book)
+    paras = result["pages"][1]["paragraphs"]
+    assert paras[0]["text"] == "one  two"
+    assert paras[1]["text"] == "three  four"
+
+
+def test_space_between_words_skips_pages_without_property():
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "c.tif"},
+            {"type": "image_with_text", "image": "p.tif", "text": "Hello world"},
+        ]
+    }
+    result = apply_space_between_words_to_book(book)
+    assert result["pages"][1]["text"] == "Hello world"
+
+
+def test_space_between_words_to_book_does_not_mutate_original():
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "c.tif"},
+            {
+                "type": "image_with_text",
+                "image": "p.tif",
+                "text": "Hello world",
+                "space_between_words": 3,
+            },
+        ]
+    }
+    original = copy.deepcopy(book)
+    apply_space_between_words_to_book(book)
+    assert book == original
+
+
+# ---------------------------------------------------------------------------
+# preserve_spaces propagation tests
+# ---------------------------------------------------------------------------
+
+
+def test_space_between_words_sets_preserve_spaces_on_page():
+    """Pages with space_between_words must have preserve_spaces=True so the
+    renderer does not collapse the expanded spaces back to one."""
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "c.tif"},
+            {
+                "type": "image_with_text",
+                "image": "p.tif",
+                "text": "Hello world",
+                "space_between_words": 3,
+            },
+        ]
+    }
+    result = apply_space_between_words_to_book(book)
+    assert result["pages"][1]["preserve_spaces"] is True
+
+
+def test_space_between_words_sets_preserve_spaces_on_each_paragraph():
+    """Each paragraph dict inside a page with space_between_words must also
+    have preserve_spaces=True."""
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "c.tif"},
+            {
+                "type": "text_only",
+                "space_between_words": 2,
+                "paragraphs": [
+                    {"text": "one two"},
+                    {"text": "three four"},
+                ],
+            },
+        ]
+    }
+    result = apply_space_between_words_to_book(book)
+    paras = result["pages"][1]["paragraphs"]
+    assert paras[0].get("preserve_spaces") is True
+    assert paras[1].get("preserve_spaces") is True
+
+
+def test_pages_without_space_between_words_do_not_get_preserve_spaces():
+    """Pages that don't use space_between_words must NOT have preserve_spaces
+    injected — that would change rendering behavior unintentionally."""
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "c.tif"},
+            {"type": "image_with_text", "image": "p.tif", "text": "Hello world"},
+        ]
+    }
+    result = apply_space_between_words_to_book(book)
+    assert "preserve_spaces" not in result["pages"][1]
