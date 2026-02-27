@@ -91,6 +91,27 @@ def validate_book(book: Dict[str, Any], check_files: bool = True) -> None:
                             f"{label}: {color_field} component out of range [0, 255]: {page[color_field]}"
                         )
 
+        # text_align / vertical_align valid values
+        VALID_TEXT_ALIGN = {"left", "center", "right", "justify"}
+        VALID_VERTICAL_ALIGN = {"top", "center", "bottom"}
+
+        ta = page.get("text_align")
+        if ta is not None and ta not in VALID_TEXT_ALIGN:
+            raise BuildError(
+                f"{label}: invalid text_align={ta!r}. Must be one of: {sorted(VALID_TEXT_ALIGN)}"
+            )
+        va = page.get("vertical_align")
+        if va is not None and va not in VALID_VERTICAL_ALIGN:
+            raise BuildError(
+                f"{label}: invalid vertical_align={va!r}. Must be one of: {sorted(VALID_VERTICAL_ALIGN)}"
+            )
+        for j, para in enumerate(page.get("paragraphs", [])):
+            pta = para.get("text_align")
+            if pta is not None and pta not in VALID_TEXT_ALIGN:
+                raise BuildError(
+                    f"{label}, paragraph {j + 1}: invalid text_align={pta!r}. Must be one of: {sorted(VALID_TEXT_ALIGN)}"
+                )
+
         # Spread aspect ratio
         if check_files and t == "spread" and page.get("image"):
             try:

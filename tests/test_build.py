@@ -62,3 +62,57 @@ def test_validate_valid_book_passes():
     }
     # Should not raise
     validate_book(book, check_files=False)
+
+
+def test_validate_book_accepts_valid_text_align():
+    for align in ("left", "center", "right", "justify"):
+        book = {
+            "pages": [
+                {"type": "cover", "side": "front", "image": "images/c.tif"},
+                {"type": "text_only", "text": "Hello", "text_align": align},
+            ]
+        }
+        # Should not raise
+        validate_book(book, check_files=False)
+
+
+def test_validate_book_rejects_invalid_text_align():
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "images/c.tif"},
+            {
+                "type": "text_only",
+                "text": "Hello",
+                "text_align": "justified",  # typo — should be "justify"
+            },
+        ]
+    }
+    with pytest.raises(BuildError, match="text_align"):
+        validate_book(book, check_files=False)
+
+
+def test_validate_book_accepts_valid_vertical_align():
+    for align in ("top", "center", "bottom"):
+        book = {
+            "pages": [
+                {"type": "cover", "side": "front", "image": "images/c.tif"},
+                {"type": "text_only", "text": "Hello", "vertical_align": align},
+            ]
+        }
+        # Should not raise
+        validate_book(book, check_files=False)
+
+
+def test_validate_book_rejects_invalid_vertical_align():
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "images/c.tif"},
+            {
+                "type": "text_only",
+                "text": "Hello",
+                "vertical_align": "middle",  # invalid — should be "center"
+            },
+        ]
+    }
+    with pytest.raises(BuildError, match="vertical_align"):
+        validate_book(book, check_files=False)
