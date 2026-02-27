@@ -53,6 +53,82 @@ def test_text_only_returns_pil_image(cfg_draft):
     assert result.size == (1275, 1275)
 
 
+def test_text_align_left_differs_from_right_in_paragraphs(cfg_draft):
+    """text_align must actually shift lines: left-aligned text occupies
+    different pixels than right-aligned text."""
+    c = Composer(cfg_draft)
+
+    def make_page(align):
+        return {
+            "background_color": [255, 255, 255],
+            "vertical_align": "center",
+            "margin": 60,
+            "paragraphs": [
+                {
+                    "text": "Hello world",
+                    "font_size": 40,
+                    "text_color": [0, 0, 0],
+                    "text_align": align,
+                    "text_box_width": 0.80,
+                }
+            ],
+        }
+
+    left_img = c.render_text_only(make_page("left"))
+    right_img = c.render_text_only(make_page("right"))
+
+    # The images must differ — alignment has a visible effect
+    assert left_img.tobytes() != right_img.tobytes(), (
+        "text_align='left' and text_align='right' produced identical images; "
+        "text_align is not being applied"
+    )
+
+
+def test_render_text_overlay_center_short_line_is_centred(cfg_draft):
+    """Short line in a center-aligned overlay must be centred in the box (max_text_w),
+    not offset to the right by (max_text_w - total_text_w) // 2.
+
+    Approach: render the short line alone (centered) and verify that the rendered
+    pixel column is symmetric around the page/box centre.
+    """
+    import numpy as np
+    from composer import _render_text_overlay
+
+    page_w = 1275
+    box_fraction = 0.75
+    box_center_x = page_w // 2  # page center = box center when ax=0.5
+
+    canvas = Image.new("RGB", (page_w, page_w), (0, 0, 0))
+    _render_text_overlay(
+        canvas=canvas,
+        text="Hi",
+        font_path=None,
+        font_size=40,
+        text_color=(255, 255, 255),
+        text_opacity=1.0,
+        text_position="center",
+        text_margin=0,
+        text_box_width=box_fraction,
+        text_background=None,
+        page_size=(page_w, page_w),
+        offset=0,
+        font_default="fonts/Escolar_G.TTF",
+    )
+
+    arr = np.array(canvas)
+    mask = arr[:, :, 0] > 128
+    cols = np.where(mask.any(axis=0))[0]
+    assert len(cols) > 0, "No text pixels found"
+    text_center = (int(cols[0]) + int(cols[-1])) // 2
+
+    tolerance = 20  # pixels
+    assert abs(text_center - box_center_x) <= tolerance, (
+        f"Text centre at x={text_center}, expected near x={box_center_x} "
+        f"(tolerance ±{tolerance}px). "
+        f"_render_text_overlay is using total_text_w instead of max_text_w."
+    )
+
+
 def test_image_with_text_returns_pil_image(tmp_path, cfg_draft):
     img_path = tmp_path / "test.png"
     Image.new("RGB", (1275, 1275), (100, 150, 200)).save(img_path)

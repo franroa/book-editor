@@ -7,6 +7,7 @@ later by build.py before handing off to pdf_builder.py.
 from __future__ import annotations
 import math
 import os
+import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, Optional, Tuple
 
@@ -24,7 +25,7 @@ class PageConfig:
     bleed: bool  # False for draft, True for final
     colorspace: str = "sRGB"  # "sRGB" or "CMYK"
     icc_profile: Optional[str] = None
-    font_default: str = "fonts/Lora-Regular.ttf"
+    font_default: str = "fonts/Escolar_G.TTF"
 
 
 # ---------------------------------------------------------------------------
@@ -80,21 +81,58 @@ def _load_font(
     return ImageFont.load_default()
 
 
-def _wrap_text(text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list[str]:
-    """Word-wrap text to fit within max_width pixels."""
+def _should_preserve_spaces(font_path: Optional[str]) -> bool:
+    """Return True if the font requires space-preserving word-wrap.
+
+    Defaults to True only for ColeCarreira.ttf, which is used for
+    letter-practice rows where spacing is visually significant.
+    """
+    if not font_path:
+        return False
+    return os.path.basename(font_path).lower() == "colecarreira.ttf"
+
+
+def _wrap_text(
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    max_width: int,
+    preserve_spaces: bool = False,
+) -> list[str]:
+    """Word-wrap text to fit within max_width pixels.
+
+    Args:
+        preserve_spaces: When True, all whitespace sequences are kept as
+            individual tokens so runs of spaces are never collapsed.  Use
+            this for fonts like ColeCarreira where spacing is meaningful.
+            When False (default), text is split on whitespace and leading/
+            trailing spaces on each line are discarded.
+    """
     lines: list[str] = []
     for paragraph in text.split("\n"):
-        words = paragraph.split()
+        if not paragraph:
+            lines.append("")
+            continue
+        if preserve_spaces:
+            tokens = re.findall(r"\S+|\s+", paragraph)
+        else:
+            tokens = paragraph.split()
+        if not tokens:
+            lines.append("")
+            continue
         current = ""
-        for word in words:
-            test = (current + " " + word).strip()
+        for token in tokens:
+            test = (
+                current + token
+                if preserve_spaces
+                else (current + " " + token if current else token)
+            )
             bbox = font.getbbox(test)
             if bbox[2] - bbox[0] <= max_width:
                 current = test
             else:
                 if current:
                     lines.append(current)
-                current = word
+                current = token
         if current:
             lines.append(current)
     return lines
@@ -114,12 +152,24 @@ def _render_text_overlay(
     page_size: Tuple[int, int],
     offset: int,
     font_default: str,
+    preserve_spaces: Optional[bool] = None,
 ) -> None:
-    """Composite text onto canvas in-place."""
+    """Composite text onto canvas in-place.
+
+    Args:
+        preserve_spaces: Override space-preservation behaviour.  When None
+            (default) the value is auto-detected from font_path using
+            _should_preserve_spaces().
+    """
     pw, ph = page_size
     font = _load_font(font_path, font_size, font_default)
     max_text_w = int(pw * text_box_width)
-    lines = _wrap_text(text, font, max_text_w)
+    _preserve = (
+        _should_preserve_spaces(font_path)
+        if preserve_spaces is None
+        else preserve_spaces
+    )
+    lines = _wrap_text(text, font, max_text_w, preserve_spaces=_preserve)
 
     line_height = font_size + max(4, font_size // 6)
     total_text_h = len(lines) * line_height
@@ -134,9 +184,9 @@ def _render_text_overlay(
     if ax == 0.0:
         box_x = text_margin
     elif ax == 1.0:
-        box_x = pw - text_margin - total_text_w
+        box_x = pw - text_margin - max_text_w
     else:
-        box_x = (pw - total_text_w) // 2
+        box_x = (pw - max_text_w) // 2
 
     if ay == 0.0:
         box_y = text_margin
@@ -173,12 +223,114 @@ def _render_text_overlay(
     for i, line in enumerate(lines):
         lw = font.getbbox(line)[2] - font.getbbox(line)[0]
         if ax == 0.5:
-            lx = cx + (total_text_w - lw) // 2
+            lx = cx + (max_text_w - lw) // 2
         elif ax == 1.0:
-            lx = cx + (total_text_w - lw)
+            lx = cx + (max_text_w - lw)
         else:
             lx = cx
         draw.text((lx, cy + i * line_height), line, font=font, fill=color_with_alpha)
+
+    base = canvas.convert("RGBA")
+    merged = Image.alpha_composite(base, text_layer)
+    canvas.paste(merged.convert("RGB"))
+
+
+def _render_text_at_y(
+    canvas: Image.Image,
+    text: str,
+    font_path: Optional[str],
+    font_size: int,
+    text_color: Tuple[int, int, int],
+    text_position: str,
+    text_margin: int,
+    text_box_width: float,
+    page_size: Tuple[int, int],
+    offset: int,
+    font_default: str,
+    start_y: int,
+    preserve_spaces: Optional[bool] = None,
+    text_align: Optional[str] = None,
+) -> None:
+    """Render text at a specific Y position (for stacked paragraphs).
+
+    Args:
+        preserve_spaces: Override space-preservation behaviour.  When None
+            (default) the value is auto-detected from font_path using
+            _should_preserve_spaces().
+        text_align: Horizontal alignment of lines within the text block.
+            One of 'left', 'center', 'right', 'justify'.  When None
+            (default) the alignment falls back to the ax value derived
+            from text_position.
+    """
+    pw, ph = page_size
+    font = _load_font(font_path, font_size, font_default)
+    max_text_w = int(pw * text_box_width)
+    _preserve = (
+        _should_preserve_spaces(font_path)
+        if preserve_spaces is None
+        else preserve_spaces
+    )
+    lines = _wrap_text(text, font, max_text_w, preserve_spaces=_preserve)
+
+    line_height = font_size + max(4, font_size // 6)
+    total_text_h = len(lines) * line_height
+    total_text_w = max(
+        (font.getbbox(l)[2] - font.getbbox(l)[0] for l in lines),
+        default=0,
+    )
+
+    ax, ay = _POSITION_MAP.get(text_position, (0.5, 0.0))
+
+    # Calculate X position based on alignment
+    if ax == 0.0:
+        box_x = text_margin
+    elif ax == 1.0:
+        box_x = pw - text_margin - total_text_w
+    else:
+        box_x = (pw - total_text_w) // 2
+
+    # Shift to canvas coordinates
+    cx = box_x + offset
+    cy = start_y
+
+    # Text layer (full opacity for text_only)
+    text_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(text_layer)
+    color_solid = (*text_color, 255)
+
+    is_last_line = len(lines) - 1
+    for i, line in enumerate(lines):
+        lw = font.getbbox(line)[2] - font.getbbox(line)[0]
+        if text_align == "left":
+            lx = cx
+        elif text_align == "right":
+            lx = cx + (max_text_w - lw)
+        elif text_align == "center":
+            lx = cx + (max_text_w - lw) // 2
+        elif text_align == "justify" and i < is_last_line:
+            words = line.split(" ")
+            if len(words) > 1:
+                word_widths = [font.getbbox(w)[2] - font.getbbox(w)[0] for w in words]
+                total_word_w = sum(word_widths)
+                gap = (max_text_w - total_word_w) // (len(words) - 1)
+                x = cx
+                for j, (word, ww) in enumerate(zip(words, word_widths)):
+                    draw.text(
+                        (x, cy + i * line_height), word, font=font, fill=color_solid
+                    )
+                    x += ww + gap
+                continue
+            else:
+                lx = cx
+        else:
+            # Fall back to ax-based positioning (original behaviour)
+            if ax == 0.5:
+                lx = cx + (total_text_w - lw) // 2
+            elif ax == 1.0:
+                lx = cx + (total_text_w - lw)
+            else:
+                lx = cx
+        draw.text((lx, cy + i * line_height), line, font=font, fill=color_solid)
 
     base = canvas.convert("RGBA")
     merged = Image.alpha_composite(base, text_layer)
@@ -273,7 +425,81 @@ class Composer:
     def render_text_only(self, page: Dict[str, Any]) -> Image.Image:
         bg = tuple(page.get("background_color", [245, 240, 230]))
         canvas = Image.new("RGB", self.canvas_px, bg)
-        if page.get("text"):
+
+        paragraphs = page.get("paragraphs")
+
+        if paragraphs:
+            default_margin = page.get("margin", 60)
+            default_font_size = page.get("font_size", 24)
+            default_font = page.get("font", self.cfg.font_default)
+
+            # First pass: calculate total height needed
+            para_heights = []
+            total_height = 0
+            for para in paragraphs:
+                text = para.get("text", "")
+                if not text:
+                    continue
+                font_path = para.get("font", default_font)
+                font_size = para.get("font_size", default_font_size)
+                font = _load_font(font_path, font_size, self.cfg.font_default)
+                max_text_w = int(self.page_px[0] * para.get("text_box_width", 0.80))
+                _preserve = (
+                    para["preserve_spaces"]
+                    if "preserve_spaces" in para
+                    else _should_preserve_spaces(font_path)
+                )
+                lines = _wrap_text(text, font, max_text_w, preserve_spaces=_preserve)
+                line_height = font_size + max(4, font_size // 6)
+                para_h = len(lines) * line_height
+                para_heights.append(para_h)
+                total_height += para_h
+
+            # Determine starting Y based on vertical_align
+            vertical_align = page.get("vertical_align", "center")
+            pw, ph = self.page_px
+
+            if vertical_align == "top":
+                start_y = default_margin
+            elif vertical_align == "bottom":
+                start_y = ph - total_height - default_margin
+            else:  # center
+                start_y = (ph - total_height) // 2
+
+            # Second pass: render each paragraph at its Y position
+            current_y = start_y
+            for idx, para in enumerate(paragraphs):
+                text = para.get("text", "")
+                if not text:
+                    continue
+
+                font_path = para.get("font", default_font)
+                font_size = para.get("font_size", default_font_size)
+                text_color = tuple(
+                    para.get("text_color", page.get("text_color", [40, 30, 20]))
+                )
+
+                _render_text_at_y(
+                    canvas=canvas,
+                    text=text,
+                    font_path=font_path,
+                    font_size=font_size,
+                    text_color=text_color,
+                    text_position=para.get("text_position", "center"),
+                    text_margin=para.get("text_margin", default_margin),
+                    text_box_width=para.get("text_box_width", 0.80),
+                    page_size=self.page_px,
+                    offset=self.offset,
+                    font_default=self.cfg.font_default,
+                    start_y=current_y,
+                    preserve_spaces=(
+                        para["preserve_spaces"] if "preserve_spaces" in para else None
+                    ),
+                    text_align=para.get("text_align"),
+                )
+
+                current_y += para_heights[idx]
+        elif page.get("text"):
             _render_text_overlay(
                 canvas=canvas,
                 text=page["text"],
