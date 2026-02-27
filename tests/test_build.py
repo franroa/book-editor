@@ -365,3 +365,69 @@ def test_pages_without_space_between_words_do_not_get_preserve_spaces():
     }
     result = apply_space_between_words_to_book(book)
     assert "preserve_spaces" not in result["pages"][1]
+
+
+# ---------------------------------------------------------------------------
+# per-paragraph space_between_words tests
+# ---------------------------------------------------------------------------
+
+
+def test_per_paragraph_space_between_words_expands_text():
+    """space_between_words on an individual paragraph dict must expand that
+    paragraph's text, even when the page has no space_between_words key."""
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "c.tif"},
+            {
+                "type": "text_only",
+                "paragraphs": [
+                    {"text": "Hello world", "space_between_words": 3},
+                    {"text": "no change"},
+                ],
+            },
+        ]
+    }
+    result = apply_space_between_words_to_book(book)
+    paras = result["pages"][1]["paragraphs"]
+    assert paras[0]["text"] == "Hello   world"
+    assert paras[1]["text"] == "no change"
+
+
+def test_per_paragraph_space_between_words_sets_preserve_spaces():
+    """A paragraph with space_between_words must have preserve_spaces=True."""
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "c.tif"},
+            {
+                "type": "text_only",
+                "paragraphs": [
+                    {"text": "Hello world", "space_between_words": 3},
+                    {"text": "no change"},
+                ],
+            },
+        ]
+    }
+    result = apply_space_between_words_to_book(book)
+    paras = result["pages"][1]["paragraphs"]
+    assert paras[0].get("preserve_spaces") is True
+    assert "preserve_spaces" not in paras[1]
+
+
+def test_per_paragraph_space_between_words_overrides_page_level():
+    """A paragraph-level space_between_words must take precedence over the
+    page-level value when both are present."""
+    book = {
+        "pages": [
+            {"type": "cover", "side": "front", "image": "c.tif"},
+            {
+                "type": "text_only",
+                "space_between_words": 2,
+                "paragraphs": [
+                    {"text": "Hello world", "space_between_words": 5},
+                ],
+            },
+        ]
+    }
+    result = apply_space_between_words_to_book(book)
+    para = result["pages"][1]["paragraphs"][0]
+    assert para["text"] == "Hello     world"  # 5 spaces, not 2

@@ -88,25 +88,29 @@ def apply_space_between_words(text: str, n: int) -> str:
 def apply_space_between_words_to_book(book: Dict[str, Any]) -> Dict[str, Any]:
     """Return a new book dict with ``space_between_words`` applied to all text fields.
 
-    For each page that carries a ``space_between_words`` key the transformation
-    is applied to:
-    - the top-level ``text`` field (if present), and
-    - each ``paragraphs[*].text`` field (if present).
+    The transformation is applied at two levels:
+
+    - **Page level**: if a page carries ``space_between_words``, its top-level
+      ``text`` field is expanded and ``preserve_spaces`` is set.
+    - **Paragraph level**: each paragraph may carry its own ``space_between_words``
+      which overrides the page-level value.  If neither the paragraph nor the page
+      defines the key the paragraph is left untouched.
 
     The original *book* dict is never mutated.
     """
     book = copy.deepcopy(book)
     for page in book.get("pages", []):
-        n = page.get("space_between_words")
-        if n is None:
-            continue
-        if "text" in page:
-            page["text"] = apply_space_between_words(page["text"], n)
-        page["preserve_spaces"] = True
+        page_n = page.get("space_between_words")
+        if page_n is not None:
+            if "text" in page:
+                page["text"] = apply_space_between_words(page["text"], page_n)
+            page["preserve_spaces"] = True
         for para in page.get("paragraphs", []):
-            if "text" in para:
-                para["text"] = apply_space_between_words(para["text"], n)
-            para["preserve_spaces"] = True
+            para_n = para.get("space_between_words", page_n)
+            if para_n is not None:
+                if "text" in para:
+                    para["text"] = apply_space_between_words(para["text"], para_n)
+                para["preserve_spaces"] = True
     return book
 
 

@@ -36,6 +36,28 @@ Two cooperating changes:
 
 It is also supported on individual `paragraphs[*]` entries in `text_only` pages.
 
+A per-paragraph key **overrides** the page-level key:
+
+```yaml
+- type: text_only
+  space_between_words: 2        # default for all paragraphs on this page
+  paragraphs:
+    - text: "Primer párrafo — usa 2 espacios."
+    - text: "Segundo párrafo — usa 5 espacios."
+      space_between_words: 5    # overrides the page-level value
+    - text: "Tercer párrafo — vuelve a 2 espacios."
+```
+
+A paragraph with `space_between_words` on a page that has **no** page-level key also works:
+
+```yaml
+- type: text_only
+  paragraphs:
+    - text: "Normal spacing."
+    - text: "Wide spacing here."
+      space_between_words: 4    # page has no key; only this paragraph is expanded
+```
+
 ---
 
 ## Data flow
@@ -48,12 +70,16 @@ build.apply_global_defaults()          — fills in defaults from config.yaml
     │
     ▼
 build.apply_space_between_words_to_book()
-    │  For each page with space_between_words = N:
-    │    page["text"] = text.replace(" ", " " * N)       # expand spaces
-    │    page["preserve_spaces"] = True                  # flag for composer
+    │  For each page:
+    │    page_n = page.get("space_between_words")
+    │    If page_n is not None:
+    │      page["text"] = expand(page["text"], page_n)
+    │      page["preserve_spaces"] = True
     │    For each para in page.get("paragraphs", []):
-    │      para["text"] = para["text"].replace(" ", " " * N)
-    │      para["preserve_spaces"] = True
+    │      para_n = para.get("space_between_words", page_n)  # para overrides page
+    │      If para_n is not None:
+    │        para["text"] = expand(para["text"], para_n)
+    │        para["preserve_spaces"] = True
     │
     ▼
 build.validate_book()
@@ -116,8 +142,9 @@ Runs **before** validation so that expanded text is what gets validated (length 
 |------|------|------------------|
 | `tests/test_build.py` | `test_apply_space_between_words` | `apply_space_between_words(text, n)` expands correctly |
 | `tests/test_build.py` | `test_apply_space_between_words_to_book_*` | page/para text expanded; `preserve_spaces` flag set |
+| `tests/test_build.py` | `test_per_paragraph_space_between_words_*` | para-level key expands only that para; para-level overrides page-level |
 | `tests/test_composer.py` | `test_render_image_with_text_respects_preserve_spaces` | pixel difference proves multi-space survives rendering |
 | `tests/test_composer.py` | `test_render_text_only_plain_text_respects_preserve_spaces` | same for `text_only` plain-text path |
 | `tests/test_composer.py` | `test_render_spread_respects_preserve_spaces` | same for spread |
 
-All 50 tests pass.
+All 53 tests pass.
