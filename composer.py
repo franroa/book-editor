@@ -442,10 +442,14 @@ class Composer:
             total_height = 0
             for para in paragraphs:
                 text = para.get("text", "")
+                font_size = para.get("font_size", default_font_size)
+                line_height = font_size + max(4, font_size // 6)
                 if not text:
+                    # Blank spacer: still contributes one line_height of vertical space
+                    para_heights.append(line_height)
+                    total_height += line_height
                     continue
                 font_path = para.get("font", default_font)
-                font_size = para.get("font_size", default_font_size)
                 font = _load_font(font_path, font_size, self.cfg.font_default)
                 max_text_w = int(self.page_px[0] * para.get("text_box_width", 0.80))
                 _preserve = (
@@ -454,7 +458,6 @@ class Composer:
                     else _should_preserve_spaces(font_path)
                 )
                 lines = _wrap_text(text, font, max_text_w, preserve_spaces=_preserve)
-                line_height = font_size + max(4, font_size // 6)
                 para_h = len(lines) * line_height
                 para_heights.append(para_h)
                 total_height += para_h
@@ -475,6 +478,8 @@ class Composer:
             for idx, para in enumerate(paragraphs):
                 text = para.get("text", "")
                 if not text:
+                    # Blank spacer: advance Y without rendering
+                    current_y += para_heights[idx]
                     continue
 
                 font_path = para.get("font", default_font)

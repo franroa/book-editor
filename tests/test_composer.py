@@ -332,6 +332,42 @@ def test_render_spread_bleed_offset_applied(tmp_path, cfg_final):
     )
 
 
+def test_blank_spacer_paragraph_adds_vertical_space(cfg_draft):
+    """A paragraph with text='' must add vertical space, not be silently skipped.
+
+    Render two versions:
+    - Version A: [para1, blank_spacer, para2]
+    - Version B: [para1, para2]  (no spacer)
+    Version A must produce more space between para1 and para2.
+    """
+    c = Composer(cfg_draft)
+
+    def make_page(include_spacer):
+        paragraphs = [
+            {"text": "First paragraph", "font_size": 30, "text_color": [0, 0, 0]},
+        ]
+        if include_spacer:
+            paragraphs.append({"text": "", "font_size": 30})
+        paragraphs.append(
+            {"text": "Second paragraph", "font_size": 30, "text_color": [0, 0, 0]}
+        )
+        return {
+            "background_color": [255, 255, 255],
+            "vertical_align": "top",
+            "margin": 60,
+            "paragraphs": paragraphs,
+        }
+
+    img_with_spacer = c.render_text_only(make_page(True))
+    img_without_spacer = c.render_text_only(make_page(False))
+
+    # The images must differ — spacer adds vertical spacing
+    assert img_with_spacer.tobytes() != img_without_spacer.tobytes(), (
+        "Blank spacer paragraph made no visual difference — it was silently skipped. "
+        "render_text_only() must preserve blank spacers as vertical space."
+    )
+
+
 def test_render_cover_title_and_author_do_not_overlap(tmp_path, cfg_draft):
     """Title and author on the cover must not occupy the same pixel rows.
 
