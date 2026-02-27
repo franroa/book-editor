@@ -285,9 +285,9 @@ def _render_text_at_y(
     if ax == 0.0:
         box_x = text_margin
     elif ax == 1.0:
-        box_x = pw - text_margin - total_text_w
+        box_x = pw - text_margin - max_text_w
     else:
-        box_x = (pw - total_text_w) // 2
+        box_x = (pw - max_text_w) // 2
 
     # Shift to canvas coordinates
     cx = box_x + offset

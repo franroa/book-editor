@@ -147,3 +147,51 @@ def test_image_with_text_returns_pil_image(tmp_path, cfg_draft):
     result = c.render_image_with_text(page)
     assert isinstance(result, Image.Image)
     assert result.size == (1275, 1275)
+
+
+def test_render_text_at_y_center_block_anchored_to_box(cfg_draft):
+    """text_align='center' in a paragraph must centre text in max_text_w (the box),
+    not in total_text_w (the widest line).
+
+    When a single short word is rendered centred, the pixel columns should be
+    symmetric around the declared box centre.
+    """
+    import numpy as np
+    from composer import _render_text_at_y
+
+    page_w = 1275
+    box_fraction = 0.80
+    box_w = int(page_w * box_fraction)
+    # box is centred: left = (pw - box_w)//2, right = left + box_w
+    # box centre = pw // 2
+    box_center_x = page_w // 2
+
+    canvas = Image.new("RGB", (page_w, page_w), (0, 0, 0))
+    _render_text_at_y(
+        canvas=canvas,
+        text="Hi",
+        font_path=None,
+        font_size=40,
+        text_color=(255, 255, 255),
+        text_position="center",
+        text_margin=0,
+        text_box_width=box_fraction,
+        page_size=(page_w, page_w),
+        offset=0,
+        font_default="fonts/Escolar_G.TTF",
+        start_y=page_w // 2,
+        text_align="center",
+    )
+
+    arr = np.array(canvas)
+    mask = arr[:, :, 0] > 128
+    cols = np.where(mask.any(axis=0))[0]
+    assert len(cols) > 0, "No text pixels found"
+    text_center = (int(cols[0]) + int(cols[-1])) // 2
+
+    tolerance = 20
+    assert abs(text_center - box_center_x) <= tolerance, (
+        f"Text centre at x={text_center}, expected near x={box_center_x} "
+        f"(tolerance ±{tolerance}px). "
+        f"_render_text_at_y box_x uses total_text_w instead of max_text_w."
+    )
