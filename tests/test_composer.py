@@ -330,3 +330,54 @@ def test_render_spread_bleed_offset_applied(tmp_path, cfg_final):
         f"expected >= {c_final.offset - 5} (bleed offset ~{c_final.offset}px). "
         f"offset=0 bug not fixed."
     )
+
+
+def test_render_cover_title_and_author_do_not_overlap(tmp_path, cfg_draft):
+    """Title and author on the cover must not occupy the same pixel rows.
+
+    With typical values (text_margin=60, font_size_title=48, font_size_subtitle=24),
+    the current formula produces author_margin=max(10, 60-48-10)=10, same as
+    a small clamped value, causing near-overlap.
+    After the fix, the author baseline must be clearly below the title baseline.
+    """
+    import numpy as np
+
+    img_path = tmp_path / "cover.png"
+    Image.new("RGB", (1275, 1275), (100, 100, 200)).save(img_path)
+
+    c = Composer(cfg_draft)
+    page = {
+        "type": "cover",
+        "side": "front",
+        "image": str(img_path),
+        "title": "My Book Title",
+        "author": "Author Name",
+        "font_size_title": 48,
+        "font_size_subtitle": 24,
+        "text_margin": 60,
+        "text_color": [255, 255, 255],
+        "text_opacity": 1.0,
+        "text_position": "bottom_center",
+    }
+
+    result = c.render_cover(page)
+    arr = np.array(result)
+
+    # Find rows that contain white pixels (text)
+    white_mask = (arr[:, :, 0] > 200) & (arr[:, :, 1] > 200) & (arr[:, :, 2] > 200)
+    text_rows = np.where(white_mask.any(axis=1))[0]
+
+    assert len(text_rows) > 0, "No white text pixels found on cover"
+
+    # Find distinct text clusters (title row range and author row range)
+    # There should be a gap between title and author rows
+    row_diffs = np.diff(text_rows)
+    gaps = np.where(row_diffs > 5)[0]  # gap > 5px between text clusters
+
+    assert len(gaps) >= 1, (
+        "Title and author text rows have no gap between them — they are overlapping. "
+        "render_cover() author_margin calculation is wrong."
+    )
+
+    # Additionally: both text regions must be in the bottom half of the page
+    assert text_rows[0] > 1275 // 2, "Text should be in the bottom half of the cover"

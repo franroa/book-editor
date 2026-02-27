@@ -403,20 +403,21 @@ class Composer:
                 offset=self.offset,
                 font_default=self.cfg.font_default,
             )
-        # Author below title
+        # Author: sits at a small fixed margin from the bottom, below the title.
+        # Use font_size_subtitle as the natural line height, plus a small gap.
         if page.get("author"):
-            author_margin = (
-                page.get("text_margin", 60) - page.get("font_size_title", 48) - 10
-            )
+            font_size_subtitle = page.get("font_size_subtitle", 24)
+            # Author baseline margin: just enough room for its own text
+            author_margin = max(10, font_size_subtitle // 2)
             _render_text_overlay(
                 canvas=canvas,
                 text=page["author"],
                 font_path=page.get("font_subtitle", page.get("font_title")),
-                font_size=page.get("font_size_subtitle", 24),
+                font_size=font_size_subtitle,
                 text_color=tuple(page.get("text_color", [255, 255, 255])),
                 text_opacity=page.get("text_opacity", 0.95),
                 text_position="bottom_center",
-                text_margin=max(10, author_margin),
+                text_margin=author_margin,
                 text_box_width=0.85,
                 text_background=None,
                 page_size=self.page_px,
