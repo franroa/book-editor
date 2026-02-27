@@ -34,10 +34,6 @@ def _draw_crop_marks(c: rl_canvas.Canvas, bleed_pt: float, page_pt: float) -> No
         (b + p, b + p),  # top-right
     ]
     for tx, ty in corners:
-        # horizontal mark
-        hx0 = tx - b - gap - mark_len if tx == b else tx + b + gap
-        hx1 = hx0 + mark_len if tx == b else tx + b + gap + mark_len
-        # simpler: just draw outward from trim
         dx = -1 if tx == b else 1
         dy = -1 if ty == b else 1
         # horizontal
