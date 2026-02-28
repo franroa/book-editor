@@ -1,0 +1,69 @@
+title: La Aventura de Juan José y Sonic
+author: Fran García
+pages:
+  - type: text_only
+    font: fonts/Escolar_G.TTF
+    font_size: 28
+    text_color: [40, 30, 20]
+    background_color: [245, 240, 230]
+    text_align: justify
+    vertical_align: center
+    margin: 60
+    paragraphs:
+      - text: "Al amanecer, el amigo azul, Sonic, aparece muy alegre.\n\nJuan José y él avanzan a la aventura andando."
+        font_size: 40
+      - text: "a"
+        font_size: 500
+      - text: "a a          "
+        font: fonts/ColeCarreira.ttf
+        font_size: 260
+  - type: text_only
+    font: fonts/Escolar_G.TTF
+    font_size: 28
+    text_color: [40, 30, 20]
+    background_color: [245, 240, 230]
+    text_align: justify
+    vertical_align: center
+    margin: 60
+    paragraphs:
+      - text: "Al amanecer, el amigo azul, Sonic, aparece muy alegre.\n\nJuan José y él avanzan a la aventura andando."
+        font_size: 40
+      - text: "a"
+        font_size: 500
+      - text: "a a          "
+        font: fonts/ColeCarreira.ttf
+        font_size: 260
+
+---
+title: La Aventura de Juan José y Sonic
+author: Fran García
+global:
+  text-only:
+    font: fonts/Escolar_G.TTF
+    font_size: 28
+    text_color: [40, 30, 20]
+    background_color: [245, 240, 230]
+    text_align: justify
+    vertical_align: center
+    margin: 60
+pages:
+  - type: text_only
+    font: fonts/Escolar_G.TTF
+    paragraphs:
+      - text: "Al amanecer, el amigo azul, Sonic, aparece muy alegre.\n\nJuan José y él avanzan a la aventura andando."
+        font_size: 40
+      - text: "a"
+        font_size: 500
+      - text: "a a          "
+        font: fonts/ColeCarreira.ttf
+        font_size: 260
+  - type: text_only
+    margin: 70
+    paragraphs:
+      - text: "Al amanecer, el amigo azul, Sonic, aparece muy alegre.\n\nJuan José y él avanzan a la aventura andando."
+        font_size: 40
+      - text: "a"
+        font_size: 500
+      - text: "a a          "
+        font: fonts/ColeCarreira.ttf
+        font_size: 260

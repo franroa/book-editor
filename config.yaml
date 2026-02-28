@@ -15,7 +15,7 @@ final:
   icc_profile: icc/ISOcoated_v2_300_eci.icc
 
 defaults:
-  font: fonts/Lora-Regular.ttf
+  font: fonts/Escolar_G.TTF
   font_size: 24
   text_color: [255, 255, 255]
   text_opacity: 0.85

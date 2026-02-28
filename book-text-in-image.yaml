@@ -1,0 +1,45 @@
+title: "BOOK_TITLE"
+author: "AUTHOR_NAME"
+
+pages:
+
+  # Front cover
+  - type: cover
+    side: front
+    image: images/cover.tif
+    title: "BOOK_TITLE"
+    author: "AUTHOR_NAME"
+    font_title: fonts/Escolar_G.TTF
+    font_size_title: 40
+    text_color: [255, 252, 240]
+    text_opacity: 0.95
+    text_position: bottom_center
+    text_margin: 60
+
+  # Each page: image with text overlay
+  - type: image_with_text
+    image: images/page01.tif
+    text: "Text for page 1..."
+    font: fonts/Escolar_G.TTF
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  - type: image_with_text
+    image: images/page02.tif
+    text: "Text for page 2..."
+    font: fonts/Escolar_G.TTF
+    font_size: 26
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 48
+
+  # Add more image_with_text pages as needed...
+
+  # Back cover
+  - type: cover
+    side: back
+    image: images/back_cover.tif

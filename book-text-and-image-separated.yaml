@@ -1,0 +1,60 @@
+title: "BOOK_TITLE"
+author: "AUTHOR_NAME"
+
+pages:
+
+  # Front cover
+  - type: cover
+    side: front
+    image: images/cover.tif
+    title: "BOOK_TITLE"
+    author: "AUTHOR_NAME"
+    font_title: fonts/Escolar_G.TTF
+    font_size_title: 40
+    text_color: [255, 252, 240]
+    text_opacity: 0.95
+    text_position: bottom_center
+    text_margin: 60
+
+  # Page 1: text only (verso) - simple format (backward compatible)
+  - type: text_only
+    text: "All text with same font..."
+    font: fonts/Escolar_G.TTF
+    font_size: 28
+    text_color: [40, 30, 20]
+    background_color: [245, 240, 230]
+    text_align: center
+    vertical_align: center
+    margin: 60
+
+  # Page 2: image only (recto)
+  - type: image_only
+    image: images/page01.tif
+
+  # Page 3: text only - advanced format with per-paragraph fonts
+  - type: text_only
+    background_color: [245, 240, 230]
+    paragraphs:
+      - text: "First paragraph with regular font..."
+        font: fonts/Escolar_G.TTF
+        font_size: 28
+        text_color: [40, 30, 20]
+      - text: "Second paragraph with bold font!"
+        font: fonts/Escolar_G.TTF
+        font_size: 32
+        text_color: [60, 40, 20]
+      - text: "Third paragraph in italic..."
+        font: fonts/Escolar_G.TTF
+        font_size: 24
+        text_color: [80, 60, 40]
+
+  # Page 4: image only
+  - type: image_only
+    image: images/page02.tif
+
+  # Add more pages as needed...
+
+  # Back cover
+  - type: cover
+    side: back
+    image: images/back_cover.tif

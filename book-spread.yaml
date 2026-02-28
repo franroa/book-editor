@@ -1,0 +1,47 @@
+title: "BOOK_TITLE"
+author: "AUTHOR_NAME"
+
+pages:
+
+  # Front cover
+  - type: cover
+    side: front
+    image: images/cover.tif
+    title: "BOOK_TITLE"
+    author: "AUTHOR_NAME"
+    font_title: fonts/Escolar_G.TTF
+    font_size_title: 40
+    text_color: [255, 252, 240]
+    text_opacity: 0.95
+    text_position: bottom_center
+    text_margin: 60
+
+  # Spread: double-page image (2:1 aspect ratio required)
+  # Creates 2 PDF pages: left side and right side
+  - type: spread
+    image: images/spread01.tif
+    text: "Optional text on spread..."
+    font: fonts/Escolar_G.TTF
+    font_size: 28
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 50
+
+  - type: spread
+    image: images/spread02.tif
+    text: "Optional text on spread..."
+    font: fonts/Escolar_G.TTF
+    font_size: 28
+    text_color: [255, 255, 255]
+    text_opacity: 0.85
+    text_position: bottom_center
+    text_margin: 50
+
+  # Add more spreads as needed...
+  # Note: spread images must have 2:1 aspect ratio (e.g., 5100x2550 px at 300dpi)
+
+  # Back cover
+  - type: cover
+    side: back
+    image: images/back_cover.tif
