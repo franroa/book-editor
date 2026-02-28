@@ -23,3 +23,62 @@ defaults:
   text_margin: 40
   text_box_width: 0.75
   background_color: [245, 240, 230]
+
+# ── AI image generation ─────────────────────────────────────────────────────
+
+image_style: >
+  children's book illustration, soft watercolor style, warm pastel colors,
+  gentle lighting, detailed background, high quality, 8.5x8.5 square format
+
+negative_prompt: >
+  text, letters, words, watermark, blurry, deformed hands, extra fingers,
+  ugly, worst quality, low quality, jpeg artifacts, signature, cropped
+
+prompt_generation:
+  provider: openai          # openai | ollama
+  model: gpt-4o-mini        # OpenAI model name (ignored when provider=ollama)
+  ollama_model: llama3      # Ollama model name (ignored when provider=openai)
+  ollama_url: http://localhost:11434
+  system_prompt: >
+    You are a children's book illustration director. Given a page description,
+    produce a single concise image generation prompt (max 80 words) that:
+    - describes the scene visually, not narratively
+    - uses vivid, concrete visual details
+    - is compatible with Stable Diffusion XL
+    - does NOT include character names (use trigger words provided separately)
+    Do not add any preamble or explanation. Output only the prompt text.
+
+characters:
+  juan-jose:
+    trigger_word: juanjose_boy
+    description: >
+      A cheerful 6-year-old Latino boy with short dark hair, big brown eyes,
+      wearing a blue backpack and a yellow t-shirt
+  sonic:
+    trigger_word: sonic_hedgehog
+    description: >
+      Sonic the Hedgehog, blue anthropomorphic hedgehog, white gloves,
+      red sneakers with white straps, confident expression
+
+training:
+  base_model: stabilityai/stable-diffusion-xl-base-1.0
+  resolution: 1024
+  train_batch_size: 1
+  gradient_accumulation_steps: 4
+  learning_rate: 1.0e-4
+  lr_scheduler: cosine
+  lr_warmup_steps: 50
+  max_train_steps: 800
+  network_dim: 32
+  network_alpha: 16
+  save_every_n_steps: 200
+  mixed_precision: fp16
+  seed: 42
+
+generation:
+  model: stabilityai/stable-diffusion-xl-base-1.0
+  steps: 30
+  cfg_scale: 7.5
+  width: 1024
+  height: 1024
+  seed: 42
