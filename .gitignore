@@ -1,0 +1,15 @@
+# AI pipeline outputs (large files)
+models/
+training/
+kohya_ss/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+
+# Output PDFs
+output/draft/*.pdf
+output/final/*.pdf
