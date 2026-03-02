@@ -1,0 +1,375 @@
+"""md_to_book.py — Convert a structured Markdown file to book.yaml.
+
+Pipeline: source.md → md_to_book.py → book.yaml
+
+Usage:
+    python md_to_book.py source.md
+    python md_to_book.py source.md --output path/to/book.yaml
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import yaml
+
+# ---------------------------------------------------------------------------
+# Constants
+# ---------------------------------------------------------------------------
+
+VALID_FORMATS = {"text_and_image_only", "text_in_image", "image_only", "spread"}
+
+# Default styling for text-only pages (matches existing book.yaml convention)
+DEFAULT_GLOBAL = {
+    "text-only": {
+        "font": "fonts/Lora-Regular.ttf",
+        "font_size": 24,
+        "text_color": [40, 30, 20],
+        "background_color": [245, 240, 230],
+        "text_align": "center",
+        "vertical_align": "center",
+        "margin": 60,
+    },
+    "chapter": {
+        "font": "fonts/Lora-Bold.ttf",
+        "font_size": 36,
+        "text_color": [40, 30, 20],
+        "background_color": [245, 240, 230],
+        "text_align": "center",
+        "vertical_align": "center",
+        "margin": 60,
+    },
+}
+
+# Cover defaults
+DEFAULT_COVER_FONT_TITLE = "fonts/Lora-Bold.ttf"
+DEFAULT_COVER_FONT_SIZE_TITLE = 48
+DEFAULT_COVER_TEXT_COLOR = [255, 252, 240]
+DEFAULT_COVER_TEXT_OPACITY = 0.95
+DEFAULT_COVER_TEXT_POSITION = "bottom_center"
+DEFAULT_COVER_TEXT_MARGIN = 60
+
+
+# ---------------------------------------------------------------------------
+# Markdown parsing
+# ---------------------------------------------------------------------------
+
+
+def _parse_frontmatter(text: str) -> tuple[Dict[str, Any], str]:
+    """Extract YAML frontmatter and return (metadata, remaining_text)."""
+    if not text.startswith("---"):
+        return {}, text
+
+    end = text.find("\n---", 3)
+    if end == -1:
+        return {}, text
+
+    fm_text = text[3:end].strip()
+    rest = text[end + 4 :].lstrip("\n")
+    metadata = yaml.safe_load(fm_text) or {}
+    return metadata, rest
+
+
+def _split_into_tokens(body: str) -> List[Dict[str, Any]]:
+    """Split markdown body into a list of tokens.
+
+    Token types:
+      - {"type": "h1", "text": "..."}
+      - {"type": "h2", "text": "..."}
+      - {"type": "body", "text": "..."}  (non-heading paragraph)
+    """
+    tokens: List[Dict[str, Any]] = []
+    lines = body.split("\n")
+    current_body_lines: List[str] = []
+
+    def flush_body():
+        nonlocal current_body_lines
+        text = "\n".join(current_body_lines).strip()
+        if text:
+            tokens.append({"type": "body", "text": text})
+        current_body_lines = []
+
+    for line in lines:
+        if line.startswith("## "):
+            flush_body()
+            tokens.append({"type": "h2", "text": line[3:].strip()})
+        elif line.startswith("# "):
+            flush_body()
+            tokens.append({"type": "h1", "text": line[2:].strip()})
+        else:
+            current_body_lines.append(line)
+
+    flush_body()
+    return tokens
+
+
+# ---------------------------------------------------------------------------
+# Page building
+# ---------------------------------------------------------------------------
+
+
+def _make_cover(metadata: Dict[str, Any], side: str) -> Dict[str, Any]:
+    """Build a cover page entry from frontmatter metadata."""
+    entry: Dict[str, Any] = {
+        "type": "cover",
+        "side": side,
+        "image": f"images/{'cover' if side == 'front' else 'back_cover'}.tif",
+    }
+    if side == "front":
+        entry["title"] = metadata.get("title", "")
+        entry["author"] = metadata.get("author", "")
+        entry["font_title"] = DEFAULT_COVER_FONT_TITLE
+        entry["font_size_title"] = DEFAULT_COVER_FONT_SIZE_TITLE
+        entry["text_color"] = DEFAULT_COVER_TEXT_COLOR
+        entry["text_opacity"] = DEFAULT_COVER_TEXT_OPACITY
+        entry["text_position"] = DEFAULT_COVER_TEXT_POSITION
+        entry["text_margin"] = DEFAULT_COVER_TEXT_MARGIN
+    return entry
+
+
+def _make_chapter(chapter_name: str) -> Dict[str, Any]:
+    return {"type": "chapter", "text": chapter_name}
+
+
+def _make_pages(
+    text: str,
+    image_index: int,
+    active_format: str,
+    manual_prompt: Optional[str],
+) -> tuple[List[Dict[str, Any]], int]:
+    """Build the list of page entries for a single ## Page block.
+
+    Returns (entries, new_image_index).
+    """
+    image_filename = f"images/page{image_index:02d}.tif"
+
+    if active_format == "text_and_image_only":
+        text_entry: Dict[str, Any] = {
+            "type": "text_only",
+            "paragraphs": [{"text": text}],
+        }
+        image_entry: Dict[str, Any] = {
+            "type": "image_only",
+            "image": image_filename,
+        }
+        if manual_prompt:
+            image_entry["manual_prompt"] = manual_prompt
+        return [text_entry, image_entry], image_index + 1
+
+    elif active_format == "text_in_image":
+        entry: Dict[str, Any] = {
+            "type": "image_with_text",
+            "image": image_filename,
+            "text": text,
+        }
+        if manual_prompt:
+            entry["manual_prompt"] = manual_prompt
+        return [entry], image_index + 1
+
+    elif active_format == "image_only":
+        entry = {"type": "image_only", "image": image_filename}
+        if manual_prompt:
+            entry["manual_prompt"] = manual_prompt
+        # Still store text as manual context even if not displayed
+        if text:
+            entry["_source_text"] = text
+        return [entry], image_index + 1
+
+    elif active_format == "spread":
+        entry = {
+            "type": "spread",
+            "image": image_filename,
+        }
+        if text:
+            entry["text"] = text
+        if manual_prompt:
+            entry["manual_prompt"] = manual_prompt
+        return [entry], image_index + 1
+
+    else:
+        raise ValueError(f"Unknown book format: {active_format!r}")
+
+
+# ---------------------------------------------------------------------------
+# Main parser
+# ---------------------------------------------------------------------------
+
+
+def parse_markdown(md_text: str) -> Dict[str, Any]:
+    """Parse a markdown book source into a book.yaml dict."""
+    metadata, body = _parse_frontmatter(md_text)
+    tokens = _split_into_tokens(body)
+
+    active_format: Optional[str] = None
+    current_chapter: str = ""
+    pages: List[Dict[str, Any]] = []
+    image_index = 1  # sequential counter for images/pageNN.tif
+
+    # State machine for ## Page blocks
+    in_page = False
+    page_text_lines: List[str] = []
+    manual_prompt: Optional[str] = None
+    in_image_prompt = False
+
+    def flush_page():
+        nonlocal image_index, in_page, page_text_lines, manual_prompt, in_image_prompt
+        if not in_page:
+            return
+        text = "\n".join(page_text_lines).strip()
+        fmt = active_format or "text_and_image_only"
+        new_pages, image_index = _make_pages(text, image_index, fmt, manual_prompt)
+        pages.extend(new_pages)
+        in_page = False
+        page_text_lines = []
+        manual_prompt = None
+        in_image_prompt = False
+
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+
+        if tok["type"] == "h1":
+            flush_page()
+
+            header = tok["text"]
+
+            # "Book Format: <name>"
+            fmt_match = re.match(r"Book Format:\s*(.+)", header, re.IGNORECASE)
+            if fmt_match:
+                fmt_name = fmt_match.group(1).strip()
+                if fmt_name not in VALID_FORMATS:
+                    raise ValueError(
+                        f"Unknown book format {fmt_name!r}. "
+                        f"Valid formats: {sorted(VALID_FORMATS)}"
+                    )
+                active_format = fmt_name
+                i += 1
+                continue
+
+            # "Chapter [name]" — name may be inline or on the next body token
+            chapter_match = re.match(r"Chapter\s*(.*)", header, re.IGNORECASE)
+            if chapter_match:
+                inline_name = chapter_match.group(1).strip()
+                if inline_name:
+                    current_chapter = inline_name
+                else:
+                    # Name is on the next body token
+                    if i + 1 < len(tokens) and tokens[i + 1]["type"] == "body":
+                        current_chapter = tokens[i + 1]["text"].strip()
+                        i += 1  # consume the body token too
+                    else:
+                        current_chapter = ""
+                pages.append(_make_chapter(current_chapter))
+                i += 1
+                continue
+
+            # Unknown h1 — treat as chapter name
+            current_chapter = header
+            pages.append(_make_chapter(current_chapter))
+            i += 1
+            continue
+
+        elif tok["type"] == "h2":
+            label = tok["text"]
+
+            if label == "Page":
+                flush_page()
+                in_page = True
+                in_image_prompt = False
+                i += 1
+                continue
+
+            if label == "Image Prompt":
+                in_image_prompt = True
+                i += 1
+                continue
+
+            # Unknown h2 inside a page — treat as section break / ignore
+            i += 1
+            continue
+
+        elif tok["type"] == "body":
+            if in_image_prompt:
+                manual_prompt = tok["text"].strip()
+                in_image_prompt = False
+            elif in_page:
+                page_text_lines.append(tok["text"])
+            # else: body text outside any page context — ignore
+            i += 1
+            continue
+
+        else:
+            i += 1
+
+    flush_page()
+
+    # Build the final dict
+    result: Dict[str, Any] = {}
+    if "title" in metadata:
+        result["title"] = metadata["title"]
+    if "author" in metadata:
+        result["author"] = metadata["author"]
+    if "isbn" in metadata:
+        result["isbn"] = metadata["isbn"]
+
+    result["global"] = DEFAULT_GLOBAL
+
+    # Prepend front cover, append back cover
+    all_pages = (
+        [_make_cover(metadata, "front")] + pages + [_make_cover(metadata, "back")]
+    )
+    result["pages"] = all_pages
+
+    return result
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Convert a structured Markdown book source to book.yaml"
+    )
+    parser.add_argument("source", help="Input Markdown file")
+    parser.add_argument(
+        "--output", "-o", default="book.yaml", help="Output path (default: book.yaml)"
+    )
+    args = parser.parse_args(argv)
+
+    source_path = Path(args.source)
+    if not source_path.exists():
+        print(f"ERROR: Source file not found: {source_path}", file=sys.stderr)
+        return 1
+
+    md_text = source_path.read_text(encoding="utf-8")
+
+    try:
+        book_data = parse_markdown(md_text)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with output_path.open("w", encoding="utf-8") as f:
+        yaml.dump(
+            book_data,
+            f,
+            allow_unicode=True,
+            default_flow_style=False,
+            sort_keys=False,
+        )
+
+    print(f"Written: {output_path}  ({len(book_data['pages'])} pages)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
