@@ -534,6 +534,55 @@ def test_render_text_only_plain_text_respects_preserve_spaces(cfg_draft):
     )
 
 
+def test_font_size_occupies_same_fraction_of_page_at_draft_and_final_dpi():
+    """Font size from book.yaml must occupy the same visual fraction of the page
+    at both draft DPI (150) and final DPI (300).
+
+    The bug: font_size values (in logical points calibrated to 150 DPI) are passed
+    raw to ImageFont.truetype(), so at 300 DPI the font is half the visual size.
+
+    Strategy: render a text_only page at both DPIs with the same font_size.
+    Measure the height of the rendered text in pixels, divide by canvas height to
+    get a fraction. The fractions must be equal (within tolerance).
+    """
+    import numpy as np
+
+    font_size = 80  # logical size calibrated to draft DPI
+
+    def render_and_measure(dpi):
+        cfg = PageConfig(dpi=dpi, bleed=False, colorspace="sRGB")
+        c = Composer(cfg)
+        page = {
+            "text": "ABC",
+            "font_size": font_size,
+            "text_color": [0, 0, 0],
+            "background_color": [255, 255, 255],
+            "text_align": "center",
+            "vertical_align": "center",
+            "margin": 0,
+        }
+        img = c.render_text_only(page)
+        arr = np.array(img)
+        # find rows with dark (text) pixels
+        dark_mask = arr[:, :, 0] < 128
+        text_rows = np.where(dark_mask.any(axis=1))[0]
+        assert len(text_rows) > 0, f"No text pixels found at DPI={dpi}"
+        text_height_px = int(text_rows[-1]) - int(text_rows[0]) + 1
+        canvas_height = img.size[1]
+        return text_height_px / canvas_height
+
+    fraction_draft = render_and_measure(150)
+    fraction_final = render_and_measure(300)
+
+    tolerance = 0.02  # 2 percentage points
+    assert abs(fraction_draft - fraction_final) <= tolerance, (
+        f"Font occupies {fraction_draft:.3f} of page height at 150 DPI "
+        f"but {fraction_final:.3f} at 300 DPI (diff={abs(fraction_draft - fraction_final):.3f}, "
+        f"tolerance={tolerance}). "
+        f"font_size is not being scaled by DPI in Composer."
+    )
+
+
 def test_render_spread_respects_preserve_spaces(tmp_path, cfg_draft):
     """render_spread must pass preserve_spaces=True to _render_text_overlay
     when the page dict has preserve_spaces=True.
@@ -566,3 +615,267 @@ def test_render_spread_respects_preserve_spaces(tmp_path, cfg_draft):
         "render_spread produced identical output with and without "
         "preserve_spaces=True; the flag is not being passed to _render_text_overlay."
     )
+
+
+# ---------------------------------------------------------------------------
+# chapter page type
+# ---------------------------------------------------------------------------
+
+
+def test_render_chapter_returns_pil_image(cfg_draft):
+    """render_chapter() must return a PIL Image of the correct canvas size."""
+    c = Composer(cfg_draft)
+    page = {
+        "type": "chapter",
+        "paragraphs": [{"text": "1. El Comienzo de la Aventura"}],
+    }
+    result = c.render_chapter(page)
+    assert isinstance(result, Image.Image)
+    assert result.size == (1275, 1275)
+
+
+def test_render_chapter_uses_large_font_by_default(cfg_draft):
+    """Chapter pages should use a larger default font (36pt) than text_only (24pt),
+    producing visibly larger text pixels."""
+    c = Composer(cfg_draft)
+
+    chapter_page = {
+        "type": "chapter",
+        "paragraphs": [{"text": "Chapter Title", "text_color": [0, 0, 0]}],
+        "background_color": [255, 255, 255],
+    }
+    text_only_page = {
+        "type": "text_only",
+        "paragraphs": [{"text": "Chapter Title", "text_color": [0, 0, 0]}],
+        "background_color": [255, 255, 255],
+    }
+
+    chapter_img = c.render_chapter(chapter_page)
+    text_only_img = c.render_text_only(text_only_page)
+
+    # Larger font → more dark pixels on white background
+    import numpy as np
+
+    chapter_arr = np.array(chapter_img)
+    text_arr = np.array(text_only_img)
+    chapter_dark = (chapter_arr.mean(axis=2) < 128).sum()
+    text_dark = (text_arr.mean(axis=2) < 128).sum()
+
+    assert chapter_dark > text_dark, (
+        f"render_chapter dark pixels ({chapter_dark}) should exceed "
+        f"render_text_only dark pixels ({text_dark}) — default font size too small"
+    )
+
+
+def test_render_page_dispatches_chapter_type(cfg_draft):
+    """render_page() with type='chapter' must not raise and must return a PIL Image."""
+    c = Composer(cfg_draft)
+    page = {
+        "type": "chapter",
+        "paragraphs": [{"text": "Capítulo 1"}],
+    }
+    result = c.render_page(page)
+    assert isinstance(result, Image.Image)
+
+
+def test_chapter_type_accepted_by_build_validation():
+    """build.py must accept 'chapter' as a valid page type without raising BuildError."""
+    from build import validate_book, BuildError
+
+    book = {
+        "pages": [
+            {"type": "chapter", "paragraphs": [{"text": "Capítulo 1"}]},
+        ]
+    }
+    # Should not raise
+    try:
+        validate_book(book)
+    except BuildError as e:
+        # Only fail if the error is about unknown type — missing images are OK
+        if "Unknown page type" in str(e) or "chapter" in str(e):
+            raise AssertionError(f"validate_book rejected 'chapter' type: {e}") from e
+
+
+# ---------------------------------------------------------------------------
+# render_guides feature
+# ---------------------------------------------------------------------------
+
+
+def test_render_guides_draws_dark_horizontal_lines(cfg_draft):
+    """render_guides=True must draw dark horizontal lines spanning the full
+    page width using ImageDraw (Séyès-style grid), not a font layer.
+
+    We render a single-line paragraph on a white background using Lora-Regular
+    (a standard TTF visible in Pillow).  The guides image must contain at least
+    one row where the darkest pixel across the full page width is below the dark
+    threshold — i.e. a continuous dark horizontal line — whereas the base image
+    (same paragraph, no guides) must have no such full-width dark row.
+
+    This tests that _render_guides_lines() draws real ImageDraw lines in B&W,
+    not that a pink font layer was applied.
+    """
+    import numpy as np
+
+    c = Composer(cfg_draft)
+    font_size = 60
+    page_w_px = c.page_px[0]
+
+    def make_page(render_guides: bool) -> dict:
+        para = {
+            "text": "abc",
+            "font": "fonts/Lora-Regular.ttf",
+            "font_size": font_size,
+            "text_color": [0, 0, 0],
+            "text_position": "center",
+            "text_box_width": 0.8,
+        }
+        if render_guides:
+            para["render_guides"] = True
+        return {
+            "type": "text_only",
+            "background_color": [255, 255, 255],
+            "paragraphs": [para],
+        }
+
+    img_base = c.render_text_only(make_page(render_guides=False))
+    img_guides = c.render_text_only(make_page(render_guides=True))
+
+    arr_base = np.array(img_base.convert("L"))  # greyscale: white=255, dark=0
+    arr_guides = np.array(img_guides.convert("L"))
+
+    # A "full-width dark row" = a row where at least 80% of columns are dark (<64)
+    dark_threshold = 64
+    coverage_threshold = 0.80
+
+    def count_full_width_dark_rows(arr):
+        dark_cols_per_row = (arr < dark_threshold).sum(axis=1)
+        return int((dark_cols_per_row > page_w_px * coverage_threshold).sum())
+
+    base_rows = count_full_width_dark_rows(arr_base)
+    guides_rows = count_full_width_dark_rows(arr_guides)
+
+    assert guides_rows > base_rows, (
+        f"render_guides=True should add full-width dark horizontal guide lines "
+        f"(base full-width-dark-rows={base_rows}, guides={guides_rows}). "
+        f"Expected ImageDraw lines, not a font layer."
+    )
+
+
+def test_render_guides_uses_double_line_spacing(cfg_draft):
+    """Paragraphs with render_guides=True must use 2× line spacing (font_size * 2)
+    so the BorelGuides grid aligns correctly between text lines.
+
+    We render a two-line paragraph once with render_guides=True and once without,
+    both on a white background with dark text, using Lora-Regular (a standard TTF
+    that renders visible ink in Pillow — unlike Borel which is a COLR font and
+    renders as invisible outlines).  We find the start of each text band using
+    per-row minimum pixel value (< 128) and verify the gap between line 1 and
+    line 2 is larger when render_guides=True (double spacing).
+    """
+    import numpy as np
+
+    font_size = 60  # 2× = 120 vs normal 60+10=70 → clearly detectable difference
+
+    def make_page(render_guides: bool) -> dict:
+        para = {
+            "text": "abc\ndef",
+            # Use Lora (standard TTF) so Pillow renders visible dark pixels.
+            # Borel-Regular is a COLR colour font that Pillow cannot rasterise.
+            "font": "fonts/Lora-Regular.ttf",
+            "font_size": font_size,
+            "text_color": [0, 0, 0],
+            "text_position": "center",
+            "text_box_width": 0.9,
+        }
+        if render_guides:
+            para["render_guides"] = True
+        return {
+            "type": "text_only",
+            "background_color": [255, 255, 255],
+            "paragraphs": [para],
+        }
+
+    c = Composer(cfg_draft)
+    img_normal = c.render_text_only(make_page(render_guides=False))
+    img_guides = c.render_text_only(make_page(render_guides=True))
+
+    def line_spacing_px(img: Image.Image) -> int:
+        """Return the pixel distance between the start of line 1 and start of line 2.
+
+        Uses the per-row minimum pixel value (< 128) to detect ink bands — this
+        works even when ink is sparse because any dark pixel in a row flags it.
+
+        Guide lines (drawn by _render_guides_lines) are full-width horizontal
+        rules; they appear as rows where nearly ALL columns are dark.  We exclude
+        those rows so the band detector only sees actual text ink.
+        """
+        arr = np.array(img.convert("L"))  # greyscale, white=255 black=0
+        row_min = arr.min(axis=1)  # darkest pixel in each row
+        page_w = arr.shape[1]
+
+        # A "guide line row" has >= 80 % of its columns dark (< 128).
+        # Text rows have ink only under glyph strokes — far fewer columns.
+        dark_cols_per_row = (arr < 128).sum(axis=1)
+        is_guide_row = dark_cols_per_row > page_w * 0.80
+
+        bands = []
+        in_band = False
+        for y, (m, guide) in enumerate(zip(row_min, is_guide_row)):
+            if guide:
+                # Reset band state so guide lines don't glue text bands together
+                in_band = False
+                continue
+            if m < 128 and not in_band:
+                in_band = True
+                bands.append(y)
+            elif m >= 128 and in_band:
+                in_band = False
+
+        assert len(bands) >= 2, (
+            f"Expected at least 2 lines of dark pixels, found {len(bands)}. "
+            f"row_min range: {row_min.min()}–{row_min.max()}"
+        )
+        return bands[1] - bands[0]
+
+    spacing_normal = line_spacing_px(img_normal)
+    spacing_guides = line_spacing_px(img_guides)
+
+    # With double spacing the gap must be meaningfully larger.
+    # font_size * 2 = 120 vs font_size + max(4, 10) = 70 → expect at least 1.3×
+    assert spacing_guides > spacing_normal * 1.3, (
+        f"render_guides=True should use double line spacing "
+        f"(normal={spacing_normal}px, guides={spacing_guides}px at font_size={font_size})"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Tests for width_pt / height_pt in PageConfig
+# ---------------------------------------------------------------------------
+
+from composer import _page_px, _canvas_px
+
+
+def test_page_px_uses_config_width_height():
+    """Non-square dimensions (A4 portrait) are reflected in _page_px output."""
+    cfg = PageConfig(dpi=150, bleed=False, width_pt=595.0, height_pt=842.0)
+    w, h = _page_px(cfg)
+    # 595 pt / 72 * 150 ≈ 1239.6 → 1240
+    # 842 pt / 72 * 150 ≈ 1754.2 → 1754
+    assert w == round(595.0 / 72 * 150)
+    assert h == round(842.0 / 72 * 150)
+
+
+def test_page_px_square_default():
+    """Default width_pt=height_pt=612.0 (8.5") gives the legacy 1275×1275 at 150 dpi."""
+    cfg = PageConfig(dpi=150, bleed=False)
+    assert _page_px(cfg) == (1275, 1275)
+
+
+def test_canvas_px_adds_bleed():
+    """canvas_px is larger than page_px by exactly 2*bleed_px on each axis."""
+    cfg = PageConfig(dpi=150, bleed=True, width_pt=595.0, height_pt=842.0)
+    pw, ph = _page_px(cfg)
+    cw, ch = _canvas_px(cfg)
+    bleed_px = round(3.0 / 25.4 * 150)
+    assert cw == pw + 2 * bleed_px
+    assert ch == ph + 2 * bleed_px

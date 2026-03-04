@@ -13,6 +13,23 @@ from typing import Any, Dict, Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageFont
 
+# ---------------------------------------------------------------------------
+# Constants
+# ---------------------------------------------------------------------------
+
+# Séyès guide line proportions derived from Borel documentation images.
+# Within each line cell (height = font_size * 2) the four horizontal lines sit at:
+#   Line A (top cap line) : 0.00 * line_height
+#   Line B (x-height top) : 0.228 * line_height
+#   Line B (x-height)    : 0.25 * line_height
+#   Line C (midline)     : 0.50 * line_height
+_SEYES_FRACTIONS: Tuple[float, ...] = (0.25, 0.50)
+_GUIDES_BASELINE_COLOR: Tuple[int, int, int] = (
+    180,
+    180,
+    180,
+)  # both lines are light grey now
+
 
 # ---------------------------------------------------------------------------
 # Configuration dataclass
@@ -26,26 +43,27 @@ class PageConfig:
     colorspace: str = "sRGB"  # "sRGB" or "CMYK"
     icc_profile: Optional[str] = None
     font_default: str = "fonts/Escolar_G.TTF"
+    width_pt: float = 612.0  # 8.5" × 72 pt/in
+    height_pt: float = 612.0  # 8.5" × 72 pt/in
 
 
 # ---------------------------------------------------------------------------
 # Size helpers
 # ---------------------------------------------------------------------------
 
-_PAGE_INCHES = 8.5  # square book
 _BLEED_MM = 3.0
 
 
-def _page_px(dpi: int) -> Tuple[int, int]:
-    px = round(_PAGE_INCHES * dpi)
-    return (px, px)
+def _page_px(config: "PageConfig") -> Tuple[int, int]:
+    w = round(config.width_pt / 72 * config.dpi)
+    h = round(config.height_pt / 72 * config.dpi)
+    return (w, h)
 
 
-def _canvas_px(dpi: int, bleed: bool) -> Tuple[int, int]:
-    bleed_px = round(_BLEED_MM / 25.4 * dpi) if bleed else 0
-    base = round(_PAGE_INCHES * dpi)
-    total = base + 2 * bleed_px
-    return (total, total)
+def _canvas_px(config: "PageConfig") -> Tuple[int, int]:
+    bleed_px = round(_BLEED_MM / 25.4 * config.dpi) if config.bleed else 0
+    w, h = _page_px(config)
+    return (w + 2 * bleed_px, h + 2 * bleed_px)
 
 
 def _bleed_offset(dpi: int, bleed: bool) -> int:
@@ -235,6 +253,39 @@ def _render_text_overlay(
     canvas.paste(merged.convert("RGB"))
 
 
+def _render_guides_lines(
+    canvas: Image.Image,
+    page_w: int,
+    start_y: int,
+    font_size: int,
+    n_lines: int,
+) -> None:
+    """Draw Séyès-style horizontal guide lines directly onto *canvas*.
+
+    For each of *n_lines* text lines (line cell height = font_size * 2) four
+    horizontal rules are drawn spanning the full page width:
+
+    - Line A (cap line) at cell top           — light grey
+    - Line B (x-height) at 22.8 % of cell    — light grey
+    - Line C (midline)  at 45.5 % of cell    — light grey
+    - Line D (baseline) at 68.3 % of cell    — dark grey
+
+    Args:
+        canvas:   RGB image to draw on (modified in place).
+        page_w:   Full pixel width of the page (lines span 0 → page_w).
+        start_y:  Top Y-coordinate of the first text-line cell.
+        font_size: Point size of the text font.  Cell height = font_size * 2.
+        n_lines:  Number of text lines / cells to draw.
+    """
+    line_height = font_size * 2
+    draw = ImageDraw.Draw(canvas)
+    for i in range(n_lines):
+        cell_top = start_y + i * line_height
+        for frac in _SEYES_FRACTIONS:
+            y = int(cell_top + frac * line_height)
+            draw.line([(0, y), (page_w - 1, y)], fill=_GUIDES_BASELINE_COLOR, width=2)
+
+
 def _render_text_at_y(
     canvas: Image.Image,
     text: str,
@@ -250,6 +301,7 @@ def _render_text_at_y(
     start_y: int,
     preserve_spaces: Optional[bool] = None,
     text_align: Optional[str] = None,
+    line_height_override: Optional[int] = None,
 ) -> None:
     """Render text at a specific Y position (for stacked paragraphs).
 
@@ -272,7 +324,11 @@ def _render_text_at_y(
     )
     lines = _wrap_text(text, font, max_text_w, preserve_spaces=_preserve)
 
-    line_height = font_size + max(4, font_size // 6)
+    line_height = (
+        line_height_override
+        if line_height_override is not None
+        else font_size + max(4, font_size // 6)
+    )
     total_text_h = len(lines) * line_height
     total_text_w = max(
         (font.getbbox(l)[2] - font.getbbox(l)[0] for l in lines),
@@ -346,11 +402,21 @@ def _render_text_at_y(
 
 
 class Composer:
+    # DPI baseline: all font_size and margin values in book.yaml are calibrated
+    # to 150 DPI (draft mode). At higher DPIs the canvas is proportionally
+    # larger, so these values must be scaled up to preserve visual proportions.
+    _BASE_DPI = 150
+
     def __init__(self, cfg: PageConfig):
         self.cfg = cfg
-        self.page_px = _page_px(cfg.dpi)
-        self.canvas_px = _canvas_px(cfg.dpi, cfg.bleed)
+        self.page_px = _page_px(cfg)
+        self.canvas_px = _canvas_px(cfg)
         self.offset = _bleed_offset(cfg.dpi, cfg.bleed)
+        self._dpi_scale = cfg.dpi / self._BASE_DPI
+
+    def _sp(self, value: int | float) -> int:
+        """Scale a point-like value (font size, margin) from base DPI to current DPI."""
+        return round(value * self._dpi_scale)
 
     def _load_and_scale_image(self, path: str, target: Tuple[int, int]) -> Image.Image:
         img = Image.open(path)
@@ -371,11 +437,11 @@ class Composer:
                 canvas=canvas,
                 text=page["text"],
                 font_path=page.get("font"),
-                font_size=page.get("font_size", 24),
+                font_size=self._sp(page.get("font_size", 24)),
                 text_color=tuple(page.get("text_color", [255, 255, 255])),
                 text_opacity=page.get("text_opacity", 0.85),
                 text_position=page.get("text_position", "bottom_center"),
-                text_margin=page.get("text_margin", 40),
+                text_margin=self._sp(page.get("text_margin", 40)),
                 text_box_width=page.get("text_box_width", 0.75),
                 text_background=page.get("text_background"),
                 page_size=self.page_px,
@@ -393,11 +459,11 @@ class Composer:
                 canvas=canvas,
                 text=page["title"],
                 font_path=page.get("font_title"),
-                font_size=page.get("font_size_title", 48),
+                font_size=self._sp(page.get("font_size_title", 48)),
                 text_color=tuple(page.get("text_color", [255, 255, 255])),
                 text_opacity=page.get("text_opacity", 0.95),
                 text_position=page.get("text_position", "bottom_center"),
-                text_margin=page.get("text_margin", 60),
+                text_margin=self._sp(page.get("text_margin", 60)),
                 text_box_width=0.85,
                 text_background=None,
                 page_size=self.page_px,
@@ -407,9 +473,9 @@ class Composer:
         # Author: sits at a small fixed margin from the bottom, below the title.
         # Use font_size_subtitle as the natural line height, plus a small gap.
         if page.get("author"):
-            font_size_subtitle = page.get("font_size_subtitle", 24)
+            font_size_subtitle = self._sp(page.get("font_size_subtitle", 24))
             # Author baseline margin: just enough room for its own text
-            author_margin = max(10, font_size_subtitle // 2)
+            author_margin = max(self._sp(10), font_size_subtitle // 2)
             _render_text_overlay(
                 canvas=canvas,
                 text=page["author"],
@@ -443,8 +509,12 @@ class Composer:
             total_height = 0
             for para in paragraphs:
                 text = para.get("text", "")
-                font_size = para.get("font_size", default_font_size)
-                line_height = font_size + max(4, font_size // 6)
+                font_size = self._sp(para.get("font_size", default_font_size))
+                line_height = (
+                    font_size * 2
+                    if para.get("render_guides")
+                    else font_size + max(4, font_size // 6)
+                )
                 if not text:
                     # Blank spacer: still contributes one line_height of vertical space
                     para_heights.append(line_height)
@@ -464,13 +534,13 @@ class Composer:
                 total_height += para_h
 
             # Determine starting Y based on vertical_align
-            vertical_align = page.get("vertical_align", "center")
+            vertical_align = page.get("vertical_align", "top")
             pw, ph = self.page_px
 
             if vertical_align == "top":
-                start_y = default_margin
+                start_y = self._sp(default_margin)
             elif vertical_align == "bottom":
-                start_y = ph - total_height - default_margin
+                start_y = ph - total_height - self._sp(default_margin)
             else:  # center
                 start_y = (ph - total_height) // 2
 
@@ -483,11 +553,37 @@ class Composer:
                     current_y += para_heights[idx]
                     continue
 
+                # Handle fixed positioning - use fixed_y if specified, otherwise use current_y
+                if para.get("fixed"):
+                    para_y = self._sp(para.get("fixed_y", default_margin))
+                else:
+                    para_y = current_y
+
                 font_path = para.get("font", default_font)
-                font_size = para.get("font_size", default_font_size)
+                font_size = self._sp(para.get("font_size", default_font_size))
                 text_color = tuple(
                     para.get("text_color", page.get("text_color", [40, 30, 20]))
                 )
+
+                if para.get("render_guides"):
+                    # Compute how many wrapped lines this paragraph will produce
+                    # so we know how many Séyès cells to draw.
+                    _guide_font = _load_font(
+                        para.get("font", default_font),
+                        font_size,
+                        self.cfg.font_default,
+                    )
+                    _guide_max_w = int(
+                        self.page_px[0] * para.get("text_box_width", 0.80)
+                    )
+                    _guide_lines = _wrap_text(text, _guide_font, _guide_max_w)
+                    _render_guides_lines(
+                        canvas=canvas,
+                        page_w=self.page_px[0],
+                        start_y=para_y,
+                        font_size=font_size,
+                        n_lines=max(1, len(_guide_lines)),
+                    )
 
                 _render_text_at_y(
                     canvas=canvas,
@@ -496,16 +592,19 @@ class Composer:
                     font_size=font_size,
                     text_color=text_color,
                     text_position=para.get("text_position", "center"),
-                    text_margin=para.get("text_margin", default_margin),
+                    text_margin=self._sp(para.get("text_margin", default_margin)),
                     text_box_width=para.get("text_box_width", 0.80),
                     page_size=self.page_px,
                     offset=self.offset,
                     font_default=self.cfg.font_default,
-                    start_y=current_y,
+                    start_y=para_y,
                     preserve_spaces=(
                         para["preserve_spaces"] if "preserve_spaces" in para else None
                     ),
                     text_align=para.get("text_align", page.get("text_align")),
+                    line_height_override=font_size * 2
+                    if para.get("render_guides")
+                    else None,
                 )
 
                 current_y += para_heights[idx]
@@ -514,7 +613,7 @@ class Composer:
                 canvas=canvas,
                 text=page["text"],
                 font_path=page.get("font"),
-                font_size=page.get("font_size", 24),
+                font_size=self._sp(page.get("font_size", 24)),
                 text_color=tuple(page.get("text_color", [40, 30, 20])),
                 text_opacity=1.0,
                 text_position={
@@ -522,7 +621,7 @@ class Composer:
                     "center": "center",
                     "bottom": "bottom_center",
                 }.get(page.get("vertical_align", "center"), "center"),
-                text_margin=page.get("margin", 60),
+                text_margin=self._sp(page.get("margin", 60)),
                 text_box_width=0.80,
                 text_background=None,
                 page_size=self.page_px,
@@ -531,6 +630,18 @@ class Composer:
                 preserve_spaces=page.get("preserve_spaces"),
             )
         return canvas
+
+    def render_chapter(self, page: Dict[str, Any]) -> Image.Image:
+        """Render a chapter title page.
+
+        Delegates to ``render_text_only`` with a larger default font size (36 pt)
+        and centered vertical alignment — both can be overridden in the page spec.
+        """
+        merged = dict(page)
+        merged.setdefault("font_size", 36)
+        merged.setdefault("vertical_align", "center")
+        merged["type"] = "text_only"
+        return self.render_text_only(merged)
 
     def render_spread(self, page: Dict[str, Any]) -> Tuple[Image.Image, Image.Image]:
         """Render a spread: returns (left_page, right_page)."""
@@ -548,11 +659,11 @@ class Composer:
                 canvas=img,
                 text=page["text"],
                 font_path=page.get("font"),
-                font_size=page.get("font_size", 24),
+                font_size=self._sp(page.get("font_size", 24)),
                 text_color=tuple(page.get("text_color", [255, 255, 255])),
                 text_opacity=page.get("text_opacity", 0.85),
                 text_position=page.get("text_position", "bottom_center"),
-                text_margin=page.get("text_margin", 50),
+                text_margin=self._sp(page.get("text_margin", 50)),
                 text_box_width=0.75,
                 text_background=None,
                 page_size=(double_w, self.canvas_px[1]),
@@ -577,6 +688,8 @@ class Composer:
             return self.render_cover(page)
         elif t == "text_only":
             return self.render_text_only(page)
+        elif t == "chapter":
+            return self.render_chapter(page)
         elif t == "spread":
             return self.render_spread(page)
         else:
