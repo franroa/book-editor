@@ -290,7 +290,15 @@ def build(
     out_path = f"output/{mode}/book_{mode}.pdf"
 
     print(f"[book-editor] Assembling PDF → {out_path}")
-    build_pdf(rendered, out_path, mode=mode, dpi=dpi, bleed=bleed)
+    build_pdf(
+        rendered,
+        out_path,
+        mode=mode,
+        dpi=dpi,
+        bleed=bleed,
+        width_pt=page_cfg.width_pt,
+        height_pt=page_cfg.height_pt,
+    )
     print(f"[book-editor] Done! Output: {out_path}")
     return out_path
 
