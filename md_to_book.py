@@ -22,6 +22,7 @@ import yaml
 # ---------------------------------------------------------------------------
 
 VALID_FORMATS = {"text_and_image_only", "text_in_image", "image_only", "spread"}
+TEMPLATES_DIR = Path("templates")
 
 # Default styling for text-only pages (matches existing book.yaml convention)
 DEFAULT_GLOBAL = {
@@ -55,6 +56,79 @@ DEFAULT_COVER_TEXT_MARGIN = 60
 
 
 # ---------------------------------------------------------------------------
+# Template handling
+# ---------------------------------------------------------------------------
+
+
+def load_template(template_path: Path) -> Dict[str, Any]:
+    """Load a book template YAML file."""
+    if not template_path.exists():
+        raise FileNotFoundError(f"Template not found: {template_path}")
+    with open(template_path, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def fill_template(
+    template: Dict[str, Any],
+    story_texts: List[str],
+    chapter_texts: List[str],
+    metadata: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Fill a template with story text, replacing <text> placeholders and chapter texts."""
+    result = dict(template)
+
+    pages = result.get("pages", [])
+    text_idx = 0
+    chapter_idx = 0
+
+    new_pages = []
+    for page in pages:
+        page = dict(page)
+        if page.get("type") == "text_only":
+            paragraphs = page.get("paragraphs", [])
+            new_paragraphs = []
+            for para in paragraphs:
+                para = dict(para)
+                if para.get("text") == "<text>":
+                    if text_idx < len(story_texts):
+                        para["text"] = story_texts[text_idx]
+                        text_idx += 1
+                    else:
+                        para["text"] = ""
+                new_paragraphs.append(para)
+            page["paragraphs"] = new_paragraphs
+        elif page.get("type") == "chapter":
+            paragraphs = page.get("paragraphs", [])
+            if paragraphs:
+                new_paragraphs = []
+                for para in paragraphs:
+                    para = dict(para)
+                    if para.get("text") == "<text>":
+                        if chapter_idx < len(chapter_texts):
+                            para["text"] = chapter_texts[chapter_idx]
+                            chapter_idx += 1
+                        else:
+                            para["text"] = ""
+                    new_paragraphs.append(para)
+                page["paragraphs"] = new_paragraphs
+            elif chapter_idx < len(chapter_texts):
+                page["text"] = chapter_texts[chapter_idx]
+                chapter_idx += 1
+        new_pages.append(page)
+
+    result["pages"] = new_pages
+
+    if "title" in metadata:
+        result["title"] = metadata["title"]
+    if "author" in metadata:
+        result["author"] = metadata["author"]
+    if "isbn" in metadata:
+        result["isbn"] = metadata["isbn"]
+
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Markdown parsing
 # ---------------------------------------------------------------------------
 
@@ -80,6 +154,7 @@ def _split_into_tokens(body: str) -> List[Dict[str, Any]]:
     Token types:
       - {"type": "h1", "text": "..."}
       - {"type": "h2", "text": "..."}
+      - {"type": "h3", "text": "..."}
       - {"type": "body", "text": "..."}  (non-heading paragraph)
     """
     tokens: List[Dict[str, Any]] = []
@@ -94,7 +169,10 @@ def _split_into_tokens(body: str) -> List[Dict[str, Any]]:
         current_body_lines = []
 
     for line in lines:
-        if line.startswith("## "):
+        if line.startswith("### "):
+            flush_body()
+            tokens.append({"type": "h3", "text": line[4:].strip()})
+        elif line.startswith("## "):
             flush_body()
             tokens.append({"type": "h2", "text": line[3:].strip()})
         elif line.startswith("# "):
@@ -205,8 +283,11 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
     tokens = _split_into_tokens(body)
 
     active_format: Optional[str] = None
+    template_path: Optional[Path] = None
     current_chapter: str = ""
     pages: List[Dict[str, Any]] = []
+    story_texts: List[str] = []  # For template mode
+    chapter_texts: List[str] = []  # For template mode - chapter titles
     image_index = 1  # sequential counter for images/pageNN.tif
 
     # State machine for ## Page blocks
@@ -216,13 +297,24 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
     in_image_prompt = False
 
     def flush_page():
-        nonlocal image_index, in_page, page_text_lines, manual_prompt, in_image_prompt
+        nonlocal \
+            image_index, \
+            in_page, \
+            page_text_lines, \
+            manual_prompt, \
+            in_image_prompt, \
+            story_texts, \
+            template_path, \
+            chapter_texts
         if not in_page:
             return
         text = "\n".join(page_text_lines).strip()
-        fmt = active_format or "text_and_image_only"
-        new_pages, image_index = _make_pages(text, image_index, fmt, manual_prompt)
-        pages.extend(new_pages)
+        if template_path:
+            story_texts.append(text)
+        else:
+            fmt = active_format or "text_and_image_only"
+            new_pages, image_index = _make_pages(text, image_index, fmt, manual_prompt)
+            pages.extend(new_pages)
         in_page = False
         page_text_lines = []
         manual_prompt = None
@@ -250,8 +342,16 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
                 i += 1
                 continue
 
-            # "Chapter [name]" — name may be inline or on the next body token
-            chapter_match = re.match(r"Chapter\s*(.*)", header, re.IGNORECASE)
+            # "Book Template: <filename>"
+            tmpl_match = re.match(r"Book Template:\s*(.+)", header, re.IGNORECASE)
+            if tmpl_match:
+                template_str = tmpl_match.group(1).strip()
+                template_path = Path(template_str)
+                i += 1
+                continue
+
+            # "Chapter [name]" — must come after Book Format/Template directives
+            chapter_match = re.match(r"Chapter:\s*(.+)", header, re.IGNORECASE)
             if chapter_match:
                 inline_name = chapter_match.group(1).strip()
                 if inline_name:
@@ -263,7 +363,10 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
                         i += 1  # consume the body token too
                     else:
                         current_chapter = ""
-                pages.append(_make_chapter(current_chapter))
+                if template_path:
+                    chapter_texts.append(current_chapter)
+                else:
+                    pages.append(_make_chapter(current_chapter))
                 i += 1
                 continue
 
@@ -283,12 +386,19 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
                 i += 1
                 continue
 
+            # Unknown h2 inside a page — treat as section break / ignore
+            i += 1
+            continue
+
+        elif tok["type"] == "h3":
+            label = tok["text"]
+
             if label == "Image Prompt":
                 in_image_prompt = True
                 i += 1
                 continue
 
-            # Unknown h2 inside a page — treat as section break / ignore
+            # Unknown h3 — ignore
             i += 1
             continue
 
@@ -308,6 +418,11 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
     flush_page()
 
     # Build the final dict
+    if template_path:
+        template = load_template(template_path)
+        result = fill_template(template, story_texts, chapter_texts, metadata)
+        return result
+
     result: Dict[str, Any] = {}
     if "title" in metadata:
         result["title"] = metadata["title"]

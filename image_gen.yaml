@@ -1,0 +1,229 @@
+negative_prompt: 'photorealistic, photo, 3d render, ugly, blurry, bad anatomy, dark,
+  scary, violent, adult content, text, watermark, signature, low quality, noise, grain
+
+  '
+defaults:
+  width: 1024
+  height: 1024
+  steps: 30
+  cfg_scale: 7.5
+  sampler: dpmpp_2m
+  scheduler: karras
+  seed: -1
+output:
+  directory: images/
+  format: tif
+  prefix: page
+comfyui:
+  host: 127.0.0.1
+  port: 8188
+  model: juggernautXL_v8Rundiffusion.safetensors  # Better for illustrations
+models:
+  directory: models
+style_prompt: 'children''s book illustration, watercolor style, soft warm colors,
+  gentle lighting, whimsical, dreamlike, high detail, painterly, professional illustration,
+  8k
+
+  '
+pages:
+  cover:
+    prompt: 'young Latino boy named Juan José wearing a blue backpack, standing next
+      to Sonic the Hedgehog, both smiling and ready for adventure, Green Hill Zone
+      background, sunny day, vibrant colors, book cover composition, centered, heroic
+      pose, friendship
+
+      '
+    width: 1024
+    height: 1024
+  page01:
+    prompt: 'A children''s book illustration at dawn, a young boy named Juan José
+      with a blue backpack smiling warmly, a blue hedgehog character (Sonic) jumping
+      joyfully beside him, sunny Green Hill landscape with rolling hills and golden
+      sunrise, warm and adventurous atmosphere, soft pastel colors, Disney-Pixar style
+
+      '
+  page02:
+    prompt: 'Dark ominous clouds, a mechanical fortress floating in the sky, a villainous
+      egg-shaped robot with a mustache (Eggman) watching from a monitor, sinister
+      red eyes, the glowing crystal visible in the boy''s backpack from afar, moody
+      atmosphere, contrast between light below and darkness above, dramatic lighting
+
+      '
+  page03:
+    prompt: 'A red echidna character (Knuckles) standing confused, the villain Eggman
+      gesturing dramatically with a fake friendly smile, desert mountain terrain,
+      the villain pointing toward the horizon, sense of deception, warm desert colors,
+      dramatic shadows showing Eggman''s true evil nature beneath his friendly facade
+
+      '
+  page04:
+    prompt: 'A dramatic moment in Green Hill, the red echidna Knuckles jumping aggressively,
+      the blue hedgehog Sonic leaping in front to protect the young boy, Juan José
+      looking surprised and scared in the middle, action-packed scene, expressive
+      character faces, dynamic composition
+
+      '
+  page05:
+    prompt: 'Sonic the hedgehog fallen on the ground with stars and spirals around
+      his head showing dizziness, Knuckles the echidna grabbing the glowing crystal
+      from the blue backpack, a look of confusion on Knuckles'' face, golden crystal
+      emitting light, motion blur effects, emotional and tense atmosphere
+
+      '
+  page06:
+    prompt: 'The red echidna flying toward a floating mechanical fortress, the villain
+      Eggman greeting him with open arms and a fake smile, the glowing crystal in
+      Knuckles'' hands, inside the airship corridor, green warning lights, ominous
+      atmosphere with Eggman''s true wicked laughter hinted in his eyes
+
+      '
+  page07:
+    prompt: 'A touching scene of a young boy with tears on his face suddenly transforming
+      with determination, fists raised, golden sunlight behind him symbolizing courage,
+      Sonic standing beside him looking supportive, the floating fortress disappearing
+      into the distance, dramatic sky with orange and purple hues, inspirational mood
+
+      '
+  page08:
+    prompt: 'The young boy and the blue hedgehog holding hands running toward a hidden
+      entrance in rusty metal industrial pipes, secret door slightly ajar revealing
+      glowing lights inside, dramatic lighting from within, friendship and courage
+      theme, warm sunset colors, fantasy adventure style
+
+      '
+  page09:
+    prompt: 'Two large robot sentries in a metallic corridor, Juan José holding a
+      small mirror reflecting light into the robots'' sensors, the robots with sleepy
+      zZZ symbols above their heads, the boy looking clever and relieved, industrial
+      sci-fi environment with green and red indicator lights, clever problem-solving
+      theme
+
+      '
+  page10:
+    prompt: 'Juan José entering a control room finding Knuckles alone looking at a
+      monitor, the monitor showing Eggman laughing wickedly, the boy''s hand reaching
+      out friendship, the red echidna looking shocked and betrayed, dramatic revelation
+      moment, blue and red lighting from screens
+
+      '
+  page11:
+    prompt: 'The red echidna with tears in his eyes kneeling down and returning the
+      glowing crystal to the boy, expression of genuine remorse, warm golden light
+      emanating from the crystal, the boy accepting it with compassion, emotional
+      reconciliation scene, soft lighting, Disney animation quality
+
+      '
+  page12:
+    prompt: 'The young boy hugging the crystal with both hands, radiant white-golden
+      light filling the room, three characters (Juan José, Sonic, and Knuckles) smiling
+      together, warm and magical atmosphere, volumetric light rays, friendship theme,
+      hopeful and joyful mood
+
+      '
+  page13:
+    prompt: 'Eggman in his command center seeing the heroes on the monitor with shock
+      and anger, his evil grin turning to fear, alarm lights flashing red, the villain
+      trembling with his mechanical arms shaking, dramatic villain defeat moment,
+      red and black color scheme
+
+      '
+  page14:
+    prompt: 'The three heroes embracing in a group hug, Knuckles looking determined
+      and brave, Sonic with his fist raised, the boy smiling with relief, warm golden
+      sunset lighting from a window, friendship and unity theme, inspirational heroic
+      moment
+
+      '
+  page15:
+    prompt: 'Comical scene of robots distracted by food, a large drawing of an ostrich
+      on the wall, the boy offering pasta from his lunchbox, robots with confused
+      expressions eating, humorous moment, colorful and lively, slapstick comedy style
+
+      '
+  page16:
+    prompt: 'The three friends running hand in hand toward a large control machine,
+      Sonic and Knuckles striking the machine with their fists, screens and lights
+      returning to normal, the boy cheering, heroic moment, blue and green restored
+      lighting, restoration theme
+
+      '
+  page17:
+    prompt: 'Eggman flying away in his capsule pouting, the boy at the doorway with
+      hand on his heart making a promise, the base shaking and returning to normal,
+      sunset lighting through the doorway, a moment of peace, hopeful and touching
+
+      '
+  page18:
+    prompt: 'Three friends hugging outdoors under a beautiful blue sky with fluffy
+      white clouds, green hills in the background (Green Hill Zone), joyful expressions,
+      warm sunlight, triumphant and heartwarming scene, happy ending atmosphere
+
+      '
+  page19:
+    prompt: 'Knuckles the echidna kneeling before the young boy offering a beautiful
+      flower, tender moment, the boy looking surprised and happy, warm sunset lighting,
+      field of grass and flowers, beautiful friendship scene, emotional and touching,
+      soft pastel colors
+
+      '
+  page20:
+    prompt: 'Three friends skipping and jumping through Green Hill Zone, warm golden
+      sunlight like a hug, rolling green hills, flowers in the foreground, carefree
+      and happy atmosphere, sunset colors, Disney-Pixar animation style, joyful journey
+      home
+
+      '
+  page21:
+    prompt: 'The ancient altar covered in wildflowers, the boy placing the glowing
+      crystal back in its sacred place, all three friends watching with reverence,
+      magical golden light, beautiful nature scene, peaceful and spiritual moment,
+      treasure protecting theme
+
+      '
+  page22:
+    prompt: 'Three friends holding hands in a circle around the glowing crystal, hands
+      joined together, promises of friendship, warm golden aura, emotional and heartwarming
+      scene, unity and teamwork theme, soft magical lighting, beautiful bonds of friendship
+
+      '
+  page23:
+    prompt: 'The boy hugging both Sonic and Knuckles tightly, expressions of love
+      and gratitude, wisdom being shared, warm and tender scene, the value of courage
+      from the heart, emotional and meaningful moment, beautiful character interactions
+
+      '
+  page24:
+    prompt: 'A cozy village setting, a huge stack of warm waffles with golden honey
+      and melted butter, the three friends eating happily, villagers smiling around
+      them, warm and inviting atmosphere, celebration feast, food and friendship theme,
+      colorful and cheerful scene
+
+      '
+  page25:
+    prompt: 'A colorful xylophone in the town square, the boy playing beautiful melodies
+      with mallets, Sonic and Knuckles spinning and dancing, children cheering and
+      clapping, villagers gathered around, festive celebration, music and joy theme,
+      vibrant and lively scene, happy community
+
+      '
+  page26:
+    prompt: 'Night scene with a soft blanket-like sky, three friends lying on soft
+      green grass looking at twinkling stars, fireflies in the meadow, peaceful and
+      sleepy atmosphere, the boy with eyes full of wonder, gentle moonlight, beautiful
+      end of day, restful and content
+
+      '
+  page27:
+    prompt: 'The final peaceful scene: three friends looking at the starry sky in
+      silence, Green Hill glowing under the silver moon, the crystal sparkling in
+      the distance, the boy whispering with a gentle smile, friends sleeping contentedly
+      beside him, magical night atmosphere, perfect happy ending, heartwarming and
+      emotional closure
+
+      '
+  back_cover:
+    prompt: 'soft illustrated back cover for a children''s book, Green Hill Zone landscape
+      at golden hour, rolling hills, colorful flowers, gentle light, no characters,
+      peaceful and inviting, space for text overlay, warm pastel tones
+
+      '

@@ -1,9 +1,11 @@
 # Global constants — do not change without updating build.py
 
 page:
-  width_pt: 612        # 8.5" × 72 pt/in
-  height_pt: 612
-  bleed_pt: 8.5        # 3 mm ≈ 8.504 pt
+  # width_pt: 612 # 8.5" × 72 pt/in
+  # height_pt: 612
+  # bleed_pt: 8.5 # 3 mm ≈ 8.504 pt
+  width_pt: 595
+  height_pt: 842
 
 draft:
   dpi: 150
@@ -35,10 +37,12 @@ negative_prompt: >
   ugly, worst quality, low quality, jpeg artifacts, signature, cropped
 
 prompt_generation:
-  provider: openai          # openai | ollama
-  model: gpt-4o-mini        # OpenAI model name (ignored when provider=ollama)
-  ollama_model: llama3      # Ollama model name (ignored when provider=openai)
+  provider: gemini # openai | ollama | gemini
+  model: gpt-4o-mini # OpenAI model name (ignored when provider=ollama or gemini)
+  ollama_model: llama3 # Ollama model name (ignored when provider=openai or gemini)
   ollama_url: http://localhost:11434
+  gemini_model: gemini-2.0-flash # Gemini model name (ignored when provider=openai or ollama)
+  gemini_api_key: AIzaSyCBiQRK5c2jx1vyCGF5cG49tPsB0KAm5tg
   system_prompt: >
     You are a children's book illustration director. Given a page description,
     produce a single concise image generation prompt (max 80 words) that:
@@ -54,26 +58,31 @@ characters:
     description: >
       A cheerful 6-year-old Latino boy with short dark hair, big brown eyes,
       wearing a blue backpack and a yellow t-shirt
-  sonic:
-    trigger_word: sonic_hedgehog
-    description: >
-      Sonic the Hedgehog, blue anthropomorphic hedgehog, white gloves,
-      red sneakers with white straps, confident expression
+  # sonic:
+  #   trigger_word: sonic_hedgehog
+  #   description: >
+  #     Sonic the Hedgehog, blue anthropomorphic hedgehog, white gloves,
+  #     red sneakers with white straps, confident expression
 
 training:
   base_model: stabilityai/stable-diffusion-xl-base-1.0
-  resolution: 1024
+  resolution: 768 # 1024 OOMs on 8 GB VRAM; 768 fits SDXL fine
   train_batch_size: 1
   gradient_accumulation_steps: 4
   learning_rate: 1.0e-4
   lr_scheduler: cosine
   lr_warmup_steps: 50
   max_train_steps: 800
-  network_dim: 32
-  network_alpha: 16
+  network_dim: 16 # reduced from 32; enough detail, halves LoRA VRAM
+  network_alpha: 8 # keep ratio network_alpha/network_dim = 0.5
   save_every_n_steps: 200
-  mixed_precision: fp16
+  mixed_precision: bf16 # bf16 is more stable than fp16 on modern GPUs
   seed: 42
+  gradient_checkpointing: true # trade compute for ~30% VRAM reduction
+  xformers: true # memory-efficient attention (~15% VRAM reduction)
+  optimizer_type: AdamW8bit # bitsandbytes 8-bit optimizer saves ~1 GB VRAM
+  cache_text_encoder_outputs: true # cache TE outputs then unload both TEs from GPU (~1-2 GB VRAM freed)
+  network_train_unet_only: true # required when cache_text_encoder_outputs=true; skips TE LoRA layers
 
 generation:
   model: stabilityai/stable-diffusion-xl-base-1.0

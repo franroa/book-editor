@@ -20,6 +20,7 @@ import yaml
 
 from config_loader import load_config
 from prompt_generator import PromptGeneratorError, generate_image_prompt
+from generate_images import get_trained_characters
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -32,6 +33,7 @@ PRESERVED_SECTIONS = {
     "style_prompt",
     "negative_prompt",
     "output",
+    "models",
 }
 
 # Page types that have an image field (and therefore get a prompt)
@@ -44,6 +46,38 @@ NO_IMAGE_PAGE_TYPES = {"text_only", "chapter"}
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+
+def _get_character_trigger_words(config: dict) -> dict[str, str]:
+    """Return dict of character_name -> trigger_word from trained LoRAs."""
+    # Get trained characters from models directory
+    trained = get_trained_characters("models")
+    if not trained:
+        return {}
+
+    # Get trigger words from config
+    chars_config = config.get("characters", {})
+    trigger_words = {}
+    for char_key, char_id in trained.items():
+        # char_key is lowercase like "juanjose", match against config keys
+        for cfg_key, cfg_val in chars_config.items():
+            if cfg_key.lower().replace("-", "").replace("_", "") == char_key:
+                if "trigger_word" in cfg_val:
+                    trigger_words[char_id] = cfg_val["trigger_word"]
+                break
+    return trigger_words
+
+
+def _detect_characters_in_text(text: str, trigger_words: dict[str, str]) -> list[str]:
+    """Detect which characters appear in the text."""
+    text_lower = text.lower()
+    found = []
+    for char_id in trigger_words.keys():
+        # Use the trigger word or common variations to detect character
+        char_lower = char_id.lower().replace(" ", "")
+        if char_lower in text_lower:
+            found.append(char_id)
+    return found
 
 
 def _page_id(image_path: str) -> str:
@@ -169,6 +203,9 @@ def build_pages_block(
     Returns:
         New pages dict to write into image_gen.yaml.
     """
+    # Get trigger words from trained character LoRAs
+    trigger_words = _get_character_trigger_words(config)
+
     pages_list: List[Dict[str, Any]] = book_data.get("pages", [])
     image_page_map = _collect_image_pages(pages_list, [])
 
@@ -203,11 +240,21 @@ def build_pages_block(
                 new_pages[pid] = dict(existing_entry)
             continue
 
+        # Detect characters in the text and prepend trigger words
+        detected_chars = _detect_characters_in_text(text, trigger_words)
+
         # Generate via LLM
         print(f"  Generating prompt for {pid!r}...", end=" ", flush=True)
         try:
             generated = generate_image_prompt(text, config)
             print("done")
+
+            # Prepend trigger words for detected characters
+            if detected_chars:
+                triggers = [trigger_words[char_id] for char_id in detected_chars]
+                trigger_prefix = ", ".join(triggers) + ", "
+                generated = trigger_prefix + generated
+                print(f"    → added triggers: {triggers}")
         except PromptGeneratorError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             # Fall back to existing prompt if available

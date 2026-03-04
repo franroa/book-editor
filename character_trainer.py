@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -72,7 +73,7 @@ def build_kohya_config(
     This dict is written to a TOML file that kohya_ss reads via --config_file.
     """
     training = config["training"]
-    return {
+    cfg: Dict[str, Any] = {
         "pretrained_model_name_or_path": training["base_model"],
         "resolution": f"{training['resolution']},{training['resolution']}",
         "output_dir": str(output_dir),
@@ -96,6 +97,20 @@ def build_kohya_config(
         "caption_extension": ".txt",
         "enable_bucket": True,
     }
+    # Memory-saving options — only written if enabled in config
+    if training.get("gradient_checkpointing"):
+        cfg["gradient_checkpointing"] = True
+    if training.get("xformers"):
+        cfg["xformers"] = True
+    if training.get("optimizer_type"):
+        cfg["optimizer_type"] = training["optimizer_type"]
+    if training.get("cache_text_encoder_outputs"):
+        cfg["cache_text_encoder_outputs"] = True
+    if training.get("network_train_unet_only"):
+        cfg["network_train_unet_only"] = True
+    if training.get("cpu_offload_checkpointing"):
+        cfg["cpu_offload_checkpointing"] = True
+    return cfg
 
 
 class CharacterTrainer:
@@ -171,7 +186,12 @@ class CharacterTrainer:
         if dry_run:
             return "ok"
 
-        kohya_script = self.base_path / "kohya_ss" / "train_network.py"
+        # Use SDXL-specific training script when the base model is SDXL
+        base_model: str = self.config["training"]["base_model"]
+        is_sdxl = "xl" in base_model.lower() or "sdxl" in base_model.lower()
+        script_name = "sdxl_train_network.py" if is_sdxl else "train_network.py"
+
+        kohya_script = self.base_path / "kohya_ss" / "sd-scripts" / script_name
         if not kohya_script.exists():
             raise TrainingError(
                 f"kohya_ss not found at '{kohya_script}'. "
@@ -181,6 +201,10 @@ class CharacterTrainer:
         result = subprocess.run(
             [sys.executable, str(kohya_script), f"--config_file={toml_path}"],
             check=False,
+            env={
+                **os.environ,
+                "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+            },
         )
         if result.returncode != 0:
             raise TrainingError(

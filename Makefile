@@ -16,8 +16,8 @@ train: ## Train LoRA models for all characters
 generate: ## Generate page images from book.yaml prompts
 	.venv/bin/python generate.py
 
-generate-auto: ## Generate page images, auto-creating missing prompts via LLM
-	.venv/bin/python generate.py --auto-prompt
+generate-auto: ## Generate page images, auto-creating missing prompts via LLM (uses prev text)
+	.venv/bin/python generate.py --auto-prompt --use-prev-text --force
 
 # Full pipeline: train → generate → draft
 pipeline: train generate draft

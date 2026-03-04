@@ -461,3 +461,14 @@ def test_config_defaults_width_height_when_missing():
     pc = make_page_config(cfg, "draft")
     assert pc.width_pt == 612.0
     assert pc.height_pt == 612.0
+
+
+def test_config_defaults_when_page_section_missing():
+    cfg = {
+        "draft": {"dpi": 150, "colorspace": "sRGB"},
+        "final": {"dpi": 300, "colorspace": "CMYK", "icc_profile": None},
+        "defaults": {"font": "fonts/Lora-Regular.ttf"},
+    }
+    pc = make_page_config(cfg, "draft")
+    assert pc.width_pt == 612.0
+    assert pc.height_pt == 612.0

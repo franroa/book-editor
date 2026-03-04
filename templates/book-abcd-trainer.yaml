@@ -1,0 +1,713 @@
+title: La Aventura de Juan José y Sonic
+author: Fran García
+global:
+  text-only:
+    font: fonts/Borel-Regular.ttf
+    font_size: 30
+    text_color: [40, 30, 20]
+    background_color: [245, 240, 230]
+  chapter:
+    font: fonts/Borel-Regular.ttf
+    font_size: 60
+    text_color: [40, 30, 20]
+    background_color: [245, 240, 230]
+    margin: 60
+  cover:
+    font_title: fonts/Borel-Regular.ttf
+    font_size_title: 40
+    text_color: [255, 252, 240]
+    text_opacity: 0.95
+    text_position: bottom_center
+    text_margin: 60
+pages:
+  - type: cover
+    side: front
+    image: images/cover.tif
+    title: La Aventura de Juan José y Sonic
+    author: Fran García
+
+  - type: chapter
+    paragraphs:
+      - text: "<text>"
+      - text: "1 1          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "1"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "a a          "
+        font_size: 130
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "a"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page01.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "b b          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "b"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page02.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "c c          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "c"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page03.tif
+
+  - type: chapter
+    paragraphs:
+      - text: "<text>"
+      - text: "2 2          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "2"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: text_only
+    paragraphs:
+      - text: "a b c"
+        font_size: 100
+        text_color: [180, 180, 180]
+        fixed: true
+        fixed_y: 370
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "d d          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "d"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page04.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "e e          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "e"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page05.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "f f          "
+        font_size: 130
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "f"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 585
+  - type: image_only
+    image: images/page06.tif
+
+  - type: chapter
+    paragraphs:
+      - text: "<text>"
+      - text: "3 3          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "3"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: text_only
+    paragraphs:
+      - text: "a b c d e f"
+        font_size: 100
+        text_color: [180, 180, 180]
+        fixed: true
+        fixed_y: 370
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "g g          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "g"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page07.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "h h          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "h"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page08.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "i i          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "i"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page09.tif
+
+  - type: chapter
+    paragraphs:
+      - text: "<text>"
+      - text: "4 4          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "4"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: text_only
+    paragraphs:
+      - text: "a b c d e f g h i"
+        font_size: 100
+        text_color: [180, 180, 180]
+        fixed: true
+        fixed_y: 370
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "j j          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "j"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page10.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "k k          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "k"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page11.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "l l          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "l"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page12.tif
+
+  - type: chapter
+    paragraphs:
+      - text: "<text>"
+      - text: "5 5          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "5"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: text_only
+    paragraphs:
+      - text: "a b c d e f g h i j k l"
+        font_size: 100
+        text_color: [180, 180, 180]
+        fixed: true
+        fixed_y: 370
+
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "m m          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "m"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page13.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "n n          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "n"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page14.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "ñ ñ          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "ñ"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page15.tif
+
+  - type: chapter
+    paragraphs:
+      - text: "<text>"
+      - text: "6 6          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "6"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: text_only
+    paragraphs:
+      - text: "a b c d e f g h i j k l m n ñ"
+        font_size: 100
+        text_color: [180, 180, 180]
+        fixed: true
+        fixed_y: 370
+
+
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "o o          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "o"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page16.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "p p          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "p"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page17.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "q q          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "q"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page18.tif
+
+  - type: chapter
+    paragraphs:
+      - text: "<text>"
+      - text: "7 7          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "7"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: text_only
+    paragraphs:
+      - text: "a b c d e f g h i j k l m n ñ o p q"
+        font_size: 100
+        text_color: [180, 180, 180]
+        fixed: true
+        fixed_y: 370
+
+
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "r r          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "r"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page19.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "s s          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "s"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page20.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "t t          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "t"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page21.tif
+
+  - type: chapter
+    paragraphs:
+      - text: "<text>"
+      - text: "8 8          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "8"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: text_only
+    paragraphs:
+      - text: "a b c d e f g h i j k l m n ñ o p q r s t"
+        font_size: 100
+        text_color: [180, 180, 180]
+        fixed: true
+        fixed_y: 370
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "u u          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "u"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page22.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "v v          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "v"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page23.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "w w          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "w"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page24.tif
+
+  - type: chapter
+    paragraphs:
+      - text: "<text>"
+      - text: "9 9          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "9"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: text_only
+    paragraphs:
+      - text: "a b c d e f g h i j k l m n ñ o p q r s t u v w"
+        font_size: 100
+        text_color: [180, 180, 180]
+        fixed: true
+        fixed_y: 370
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "x x          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "x"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page25.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "y y          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "y"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page26.tif
+
+  - type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+      - text: "z z          "
+        font_size: 100
+        text_color: [180, 180, 180]
+        render_guides: true
+        fixed: true
+        fixed_y: 370
+      - text: "z"
+        text_align: center
+        font_size: 400
+        fixed: true
+        fixed_y: 550
+  - type: image_only
+    image: images/page27.tif
+
+  - type: cover
+    side: back
+    image: images/back_cover.tif

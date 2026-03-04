@@ -227,14 +227,21 @@ def make_page_config(cfg: Dict[str, Any], mode: str) -> PageConfig:
     bleed = mode == "final"
     icc = cfg["final"].get("icc_profile") if mode == "final" else None
     page_section = cfg.get("page", {})
+    try:
+        width_pt = float(page_section.get("width_pt", 612.0))
+        height_pt = float(page_section.get("height_pt", 612.0))
+    except (ValueError, TypeError) as exc:
+        raise BuildError(
+            f"config.yaml page.width_pt/height_pt must be numeric: {exc}"
+        ) from exc
     return PageConfig(
         dpi=mode_cfg["dpi"],
         bleed=bleed,
         colorspace=mode_cfg["colorspace"],
         icc_profile=icc,
         font_default=cfg["defaults"]["font"],
-        width_pt=float(page_section.get("width_pt", 612.0)),
-        height_pt=float(page_section.get("height_pt", 612.0)),
+        width_pt=width_pt,
+        height_pt=height_pt,
     )
 
 

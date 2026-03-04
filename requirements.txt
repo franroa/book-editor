@@ -4,6 +4,4 @@ colorspacious>=1.1.2
 PyYAML>=6.0
 openai>=1.0.0
 tomli-w>=1.0.0
-diffusers>=0.26.0
-transformers>=4.37.0
-accelerate>=0.27.0
+requests>=2.31.0        # ComfyUI API calls in generate_images.py
