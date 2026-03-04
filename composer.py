@@ -505,9 +505,14 @@ class Composer:
             default_font = page.get("font", self.cfg.font_default)
 
             # First pass: calculate total height needed
+            # Fixed paragraphs are excluded — they render at absolute positions
+            # and must not influence the flow block's vertical centering.
             para_heights = []
             total_height = 0
             for para in paragraphs:
+                if para.get("fixed"):
+                    para_heights.append(0)
+                    continue
                 text = para.get("text", "")
                 font_size = self._sp(para.get("font_size", default_font_size))
                 line_height = (

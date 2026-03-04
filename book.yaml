@@ -3,7 +3,7 @@ author: Fran García
 global:
   text-only:
     font: fonts/Borel-Regular.ttf
-    font_size: 30
+    font_size: 40
     text_color:
     - 40
     - 30
@@ -51,32 +51,30 @@ pages:
     - 180
     render_guides: true
     fixed: true
-    fixed_y: 370
   - text: '1'
     text_align: center
     font_size: 400
     fixed: true
-    fixed_y: 550
 - type: text_only
   paragraphs:
   - text: 'Al amanecer, Juan José agarra su mochila azul con una sonrisa. Su amigo
       Sonic aparece saltando alegre: «¡Buenos días! ¡Vamos a una aventura asombrosa!».
       Ambos avanzan animados por el camino.'
     space_between_words: 3
-  - text: 'a a          '
-    font_size: 130
+  - text: 'f f          '
+    font_size: 240
     text_color:
     - 180
     - 180
     - 180
     render_guides: true
     fixed: true
-    fixed_y: 370
-  - text: a
+    fixed_y: 450
+  - text: f
     text_align: center
-    font_size: 400
+    font_size: 480
     fixed: true
-    fixed_y: 550
+    fixed_y: 820
 - type: image_only
   image: images/page01.tif
 - type: text_only
