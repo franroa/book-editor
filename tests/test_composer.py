@@ -854,26 +854,33 @@ def test_render_guides_uses_double_line_spacing(cfg_draft):
 
 from composer import _page_px, _canvas_px
 
+_TEST_W = 400.0  # Deliberately non-magic: not 612, 595, or 842
+_TEST_H = 500.0  # Deliberately non-magic: not 612, 595, or 842
+
 
 def test_page_px_uses_config_width_height():
-    """Non-square dimensions (A4 portrait) are reflected in _page_px output."""
-    cfg = PageConfig(dpi=150, bleed=False, width_pt=595.0, height_pt=842.0)
+    """Non-square dimensions are reflected in _page_px output."""
+    cfg = PageConfig(dpi=150, bleed=False, width_pt=_TEST_W, height_pt=_TEST_H)
     w, h = _page_px(cfg)
-    # 595 pt / 72 * 150 ≈ 1239.6 → 1240
-    # 842 pt / 72 * 150 ≈ 1754.2 → 1754
-    assert w == round(595.0 / 72 * 150)
-    assert h == round(842.0 / 72 * 150)
+    assert w == round(_TEST_W / 72 * 150)
+    assert h == round(_TEST_H / 72 * 150)
 
 
 def test_page_px_square_default():
-    """Default width_pt=height_pt=612.0 (8.5") gives the legacy 1275×1275 at 150 dpi."""
+    """Default width_pt=height_pt=612.0 (8.5" square) gives 1275×1275 at 150 dpi.
+
+    612.0 here is intentional: this test verifies the PageConfig default value.
+    """
     cfg = PageConfig(dpi=150, bleed=False)
-    assert _page_px(cfg) == (1275, 1275)
+    assert _page_px(cfg) == (
+        1275,
+        1275,
+    )  # 612.0 is the PageConfig default — testing the default
 
 
 def test_canvas_px_adds_bleed():
     """canvas_px is larger than page_px by exactly 2*bleed_px on each axis."""
-    cfg = PageConfig(dpi=150, bleed=True, width_pt=595.0, height_pt=842.0)
+    cfg = PageConfig(dpi=150, bleed=True, width_pt=_TEST_W, height_pt=_TEST_H)
     pw, ph = _page_px(cfg)
     cw, ch = _canvas_px(cfg)
     bleed_px = round(3.0 / 25.4 * 150)

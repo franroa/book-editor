@@ -15,9 +15,9 @@ from image_generator import ImageGenerator
 
 FULL_CONFIG_YAML = """
 page:
-  width_pt: 612
-  height_pt: 612
-  bleed_pt: 8.5
+  width_pt: 400
+  height_pt: 500
+  bleed_pt: 8.0
 draft:
   dpi: 150
   colorspace: sRGB

@@ -41,13 +41,18 @@ def test_build_pdf_final_with_bleed_creates_file(tmp_path):
 _BLEED_MM = 3.0
 _BLEED_PT = _BLEED_MM / 25.4 * 72  # ≈ 8.504
 
+# Use non-square dimensions that differ from the default 612pt square so tests
+# only pass because the code reads what we pass in, not hardcoded constants.
+_TEST_W = 400.0
+_TEST_H = 500.0
+
 
 def test_build_pdf_uses_width_height_from_config(tmp_path):
-    """build_pdf() with A4 dimensions produces a PDF whose MediaBox matches A4 + bleed."""
-    width_pt = 595.0
-    height_pt = 842.0
-    pages = [Image.new("RGB", (595, 842), (200, 200, 200))]
-    out = tmp_path / "a4.pdf"
+    """build_pdf() with custom dimensions produces a PDF whose MediaBox matches those dimensions."""
+    width_pt = _TEST_W
+    height_pt = _TEST_H
+    pages = [Image.new("RGB", (round(_TEST_W), round(_TEST_H)), (200, 200, 200))]
+    out = tmp_path / "custom.pdf"
 
     build_pdf(
         pages,
@@ -67,9 +72,9 @@ def test_build_pdf_uses_width_height_from_config(tmp_path):
 
 def test_build_pdf_non_square_produces_correct_mediabox(tmp_path):
     """Non-square page produces a non-square MediaBox (width ≠ height)."""
-    width_pt = 595.0
-    height_pt = 842.0
-    pages = [Image.new("RGB", (595, 842), (100, 150, 200))]
+    width_pt = _TEST_W
+    height_pt = _TEST_H
+    pages = [Image.new("RGB", (round(_TEST_W), round(_TEST_H)), (100, 150, 200))]
     out = tmp_path / "nonsquare.pdf"
 
     build_pdf(
@@ -88,8 +93,8 @@ def test_build_pdf_non_square_produces_correct_mediabox(tmp_path):
 
 def test_build_pdf_with_bleed_adds_bleed_to_dimensions(tmp_path):
     """With bleed=True the MediaBox should be larger than the page by 2 * bleed_pt on each axis."""
-    width_pt = 595.0
-    height_pt = 842.0
+    width_pt = _TEST_W
+    height_pt = _TEST_H
     expected_w = width_pt + 2 * _BLEED_PT
     expected_h = height_pt + 2 * _BLEED_PT
 

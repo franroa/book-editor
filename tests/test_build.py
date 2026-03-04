@@ -439,16 +439,20 @@ def test_per_paragraph_space_between_words_overrides_page_level():
 # ---------------------------------------------------------------------------
 
 
+_TEST_W = 400  # Deliberately non-magic: not 612, 595, or 842
+_TEST_H = 500  # Deliberately non-magic: not 612, 595, or 842
+
+
 def test_config_passes_width_pt_to_page_config():
     cfg = {
-        "page": {"width_pt": 595, "height_pt": 842},
+        "page": {"width_pt": _TEST_W, "height_pt": _TEST_H},
         "draft": {"dpi": 150, "colorspace": "sRGB"},
         "final": {"dpi": 300, "colorspace": "CMYK", "icc_profile": None},
         "defaults": {"font": "fonts/Lora-Regular.ttf"},
     }
     pc = make_page_config(cfg, "draft")
-    assert pc.width_pt == 595.0
-    assert pc.height_pt == 842.0
+    assert pc.width_pt == float(_TEST_W)
+    assert pc.height_pt == float(_TEST_H)
 
 
 def test_config_defaults_width_height_when_missing():
@@ -459,6 +463,8 @@ def test_config_defaults_width_height_when_missing():
         "defaults": {"font": "fonts/Lora-Regular.ttf"},
     }
     pc = make_page_config(cfg, "draft")
+    # 612.0 is intentional: testing that PageConfig uses 612pt as its default
+    # when width_pt/height_pt are absent from config (8.5" × 72 dpi/in = 612pt).
     assert pc.width_pt == 612.0
     assert pc.height_pt == 612.0
 
@@ -470,5 +476,7 @@ def test_config_defaults_when_page_section_missing():
         "defaults": {"font": "fonts/Lora-Regular.ttf"},
     }
     pc = make_page_config(cfg, "draft")
+    # 612.0 is intentional: testing that PageConfig uses 612pt as its default
+    # when the entire page section is absent from config.
     assert pc.width_pt == 612.0
     assert pc.height_pt == 612.0
