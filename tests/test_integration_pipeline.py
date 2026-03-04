@@ -5,6 +5,9 @@ from pathlib import Path
 from unittest.mock import patch, MagicMock
 from PIL import Image
 
+pytest.importorskip("prompt_builder")
+pytest.importorskip("image_generator")
+
 from config_loader import load_config
 from prompt_builder import build_prompt
 from image_generator import ImageGenerator

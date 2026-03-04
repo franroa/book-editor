@@ -66,11 +66,11 @@ def _canvas_px(config: "PageConfig") -> Tuple[int, int]:
     return (w + 2 * bleed_px, h + 2 * bleed_px)
 
 
-def _bleed_offset(dpi: int, bleed: bool) -> int:
+def _bleed_offset(config: "PageConfig") -> int:
     """Pixel offset from canvas edge to page edge."""
-    if not bleed:
+    if not config.bleed:
         return 0
-    return round(_BLEED_MM / 25.4 * dpi)
+    return round(_BLEED_MM / 25.4 * config.dpi)
 
 
 # ---------------------------------------------------------------------------
@@ -411,7 +411,7 @@ class Composer:
         self.cfg = cfg
         self.page_px = _page_px(cfg)
         self.canvas_px = _canvas_px(cfg)
-        self.offset = _bleed_offset(cfg.dpi, cfg.bleed)
+        self.offset = _bleed_offset(cfg)
         self._dpi_scale = cfg.dpi / self._BASE_DPI
 
     def _sp(self, value: int | float) -> int:
@@ -534,7 +534,7 @@ class Composer:
                 total_height += para_h
 
             # Determine starting Y based on vertical_align
-            vertical_align = page.get("vertical_align", "top")
+            vertical_align = page.get("vertical_align", "center")
             pw, ph = self.page_px
 
             if vertical_align == "top":
