@@ -8,6 +8,7 @@ from build import (
     apply_global_defaults,
     apply_space_between_words,
     apply_space_between_words_to_book,
+    make_page_config,
 )
 
 
@@ -431,3 +432,32 @@ def test_per_paragraph_space_between_words_overrides_page_level():
     result = apply_space_between_words_to_book(book)
     para = result["pages"][1]["paragraphs"][0]
     assert para["text"] == "Hello     world"  # 5 spaces, not 2
+
+
+# ---------------------------------------------------------------------------
+# make_page_config tests
+# ---------------------------------------------------------------------------
+
+
+def test_config_passes_width_pt_to_page_config():
+    cfg = {
+        "page": {"width_pt": 595, "height_pt": 842},
+        "draft": {"dpi": 150, "colorspace": "sRGB"},
+        "final": {"dpi": 300, "colorspace": "CMYK", "icc_profile": None},
+        "defaults": {"font": "fonts/Lora-Regular.ttf"},
+    }
+    pc = make_page_config(cfg, "draft")
+    assert pc.width_pt == 595.0
+    assert pc.height_pt == 842.0
+
+
+def test_config_defaults_width_height_when_missing():
+    cfg = {
+        "page": {},
+        "draft": {"dpi": 150, "colorspace": "sRGB"},
+        "final": {"dpi": 300, "colorspace": "CMYK", "icc_profile": None},
+        "defaults": {"font": "fonts/Lora-Regular.ttf"},
+    }
+    pc = make_page_config(cfg, "draft")
+    assert pc.width_pt == 612.0
+    assert pc.height_pt == 612.0

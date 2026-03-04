@@ -34,7 +34,14 @@ class BuildError(Exception):
 # Validation
 # ---------------------------------------------------------------------------
 
-_VALID_TYPES = {"cover", "image_with_text", "image_only", "text_only", "spread"}
+_VALID_TYPES = {
+    "cover",
+    "image_with_text",
+    "image_only",
+    "text_only",
+    "spread",
+    "chapter",
+}
 _IMAGE_FIELDS = {
     "cover": "image",
     "image_with_text": "image",
@@ -214,6 +221,23 @@ def load_book(path: str = "book.yaml") -> Dict[str, Any]:
         return yaml.safe_load(f)
 
 
+def make_page_config(cfg: Dict[str, Any], mode: str) -> PageConfig:
+    """Build a PageConfig from the loaded config dict and a mode ('draft'/'final')."""
+    mode_cfg = cfg[mode]
+    bleed = mode == "final"
+    icc = cfg["final"].get("icc_profile") if mode == "final" else None
+    page_section = cfg.get("page", {})
+    return PageConfig(
+        dpi=mode_cfg["dpi"],
+        bleed=bleed,
+        colorspace=mode_cfg["colorspace"],
+        icc_profile=icc,
+        font_default=cfg["defaults"]["font"],
+        width_pt=float(page_section.get("width_pt", 612.0)),
+        height_pt=float(page_section.get("height_pt", 612.0)),
+    )
+
+
 def build(
     mode: str, book_path: str = "book.yaml", config_path: str = "config.yaml"
 ) -> str:
@@ -226,20 +250,11 @@ def build(
     validate_book(book, check_files=True)
     print("[book-editor] Validation passed.")
 
-    mode_cfg = cfg[mode]
-    dpi = mode_cfg["dpi"]
-    bleed = mode == "final"
-    icc = cfg["final"].get("icc_profile") if mode == "final" else None
-    font_default = cfg["defaults"]["font"]
-
-    page_cfg = PageConfig(
-        dpi=dpi,
-        bleed=bleed,
-        colorspace=mode_cfg["colorspace"],
-        icc_profile=icc,
-        font_default=font_default,
-    )
+    page_cfg = make_page_config(cfg, mode)
     composer = Composer(page_cfg)
+    dpi = page_cfg.dpi
+    bleed = page_cfg.bleed
+    icc = page_cfg.icc_profile
 
     rendered: List[Image.Image] = []
     pages = book.get("pages", [])
