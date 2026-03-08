@@ -1,0 +1,52 @@
+title: Rafa el Súper Héroe
+author: Fran Roa Prieto
+
+global:
+  text-only:
+    font: fonts/Borel-Regular.ttf
+    font_size: 40
+    text_color: [40, 30, 20]
+    background_color: [255, 255, 255]
+    text_align: center
+    vertical_align: center
+    margin: 60
+  chapter:
+    font: fonts/Borel-Regular.ttf
+    font_size: 60
+    text_color: [40, 30, 20]
+    background_color: [245, 240, 230]
+    text_align: center
+    vertical_align: center
+    margin: 60
+  cover:
+    font_title: fonts/Borel-Regular.ttf
+    font_size_title: 40
+    text_color: [255, 252, 240]
+    text_opacity: 0.95
+    text_position: bottom_center
+    text_margin: 60
+
+page_templates:
+  text_only:
+    type: text_only
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+  image_only:
+    type: image_only
+    image: "<image>"
+  chapter:
+    type: chapter
+    paragraphs:
+      - text: "<text>"
+        space_between_words: 3
+
+pages:
+  - type: cover
+    side: front
+    image: images/cover.tif
+    title: Rafa el Súper Héroe
+    author: Fran Roa Prieto
+  - type: cover
+    side: back
+    image: images/back_cover.tif
