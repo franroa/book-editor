@@ -53,11 +53,23 @@ pages:
       Sonic aparece saltando alegre: «¡Buenos días! ¡Vamos a una aventura asombrosa!».
       Ambos avanzan animados por el camino.'
     space_between_words: 3
-  - text: a
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'a a          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: a
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page01.tif
 - type: text_only
@@ -66,11 +78,23 @@ pages:
       observa desde su base con un plan malvado. Quiere robar el brillante cristal
       que brilla bonito en la mochila de Juan José.
     space_between_words: 3
-  - text: b
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'b b          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: b
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page02.tif
 - type: text_only
@@ -79,11 +103,23 @@ pages:
       le cuenta un cuento falso: «Ese Chico te quitó algo muy importante. ¡Corre y
       ayúdame a recuperarlo, por favor!».'
     space_between_words: 3
-  - text: c
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'c c          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: c
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page03.tif
 - type: chapter
@@ -95,11 +131,23 @@ pages:
       querer hacer daño de verdad, lanza un golpe. Rápidamente, Sonic salta adelante
       gritando «¡Detente, amigo!» para defender a Juan José.
     space_between_words: 3
-  - text: d
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'd d          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: d
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page04.tif
 - type: text_only
@@ -108,11 +156,23 @@ pages:
       erizo cae al suelo con estrellas en los ojos. Entonces Knuckles toma el cristal
       de la mochila. No sabe que Eggman lo está engañando.
     space_between_words: 3
-  - text: e
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'e e          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: e
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page05.tif
 - type: text_only
@@ -121,11 +181,23 @@ pages:
       fingiendo ser su amigo: «¡Fantástico, fuerte compañero!». Por dentro festeja
       su plan falso mientras suben a su nave con el fabuloso cristal.'
     space_between_words: 3
-  - text: f
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'f f          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: f
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page06.tif
 - type: chapter
@@ -137,11 +209,23 @@ pages:
       respira profundo y se siente guerrero. Se seca las lágrimas y grita con ganas:
       «¡No te preocupes, Sonic! ¡Vamos a recuperar mi cristal!».'
     space_between_words: 3
-  - text: g
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'g g          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: g
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page07.tif
 - type: text_only
@@ -150,11 +234,23 @@ pages:
       oculta entre los hierros oxidados. Entran tomados de la mano. «Somos los héroes
       de esta historia», susurra Juan José con esperanza.
     space_between_words: 3
-  - text: h
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'h h          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: h
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page08.tif
 - type: text_only
@@ -163,11 +259,23 @@ pages:
       pero también tiene una idea ingeniosa. Con ingenio increíble, usa un espejito
       de su mochila para iluminar e impactar los sensores. ¡Los robots se duermen!
     space_between_words: 3
-  - text: i
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'i i          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: i
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page09.tif
 - type: chapter
@@ -179,11 +287,23 @@ pages:
       confundido un monitor brillante. «¡Espera, Knuckles! Somos amigos. Mejor estemos
       juntos. Mira esa pantalla: Eggman se ríe de ti. ¡Te está jugando una broma mala!».'
     space_between_words: 3
-  - text: j
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'j j          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: j
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page10.tif
 - type: text_only
@@ -192,11 +312,23 @@ pages:
       cuenta de que lo engañaron feo. Con lágrimas en los ojos dice: «Lo siento muchísimo,
       de verdad». Se arrodilla y le devuelve el cristal con cuidado.'
     space_between_words: 3
-  - text: k
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'k k          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: k
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page11.tif
 - type: text_only
@@ -205,11 +337,23 @@ pages:
       linda y brillante llena todo el cuarto. «No llores, Knuckles. Lo importante
       es que ahora eres mi amigo de verdad», le dice con una sonrisa.
     space_between_words: 3
-  - text: l
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'l l          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: l
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page12.tif
 - type: chapter
@@ -221,11 +365,23 @@ pages:
       mi... digo, su cristal!». Su sonrisa mala se marchita como una flor. El miedo
       lo hace temblar mucho mientras murmura nervioso.
     space_between_words: 3
-  - text: m
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'm m          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: m
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page13.tif
 - type: text_only
@@ -234,11 +390,23 @@ pages:
       corazón. «Ahora conozco la verdad y quiero ayudarlos. No dejaré que nadie les
       haga daño». Los tres amigos se dan un abrazo grupal.
     space_between_words: 3
-  - text: n
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'n n          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: n
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page14.tif
 - type: text_only
@@ -248,11 +416,23 @@ pages:
       en la pared con tiza y les ofrece ñoquis de su lonchera. ¡Los robots se distraen
       comiendo!'
     space_between_words: 3
-  - text: ñ
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'ñ ñ          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: ñ
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page15.tif
 - type: chapter
@@ -264,11 +444,23 @@ pages:
       control donde está la máquina mala de Eggman. «¡Es hora de hacer lo correcto!»,
       grita Sonic. Él y Knuckles la golpean con cuidado. ¡Todo vuelve al orden!
     space_between_words: 3
-  - text: o
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'o o          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: o
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page16.tif
 - type: text_only
@@ -277,11 +469,23 @@ pages:
       volando en su cápsula, haciendo pucheros. Desde la puerta, Juan José pone su
       manita en el corazón y promete: «Siempre protegeré la paz de todos con amor».'
     space_between_words: 3
-  - text: p
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'p p          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: p
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page17.tif
 - type: text_only
@@ -290,11 +494,23 @@ pages:
       enorme. «¡Qué aventura tan emocionante!», dice Juan José riendo. «Ganamos porque
       nos queremos mucho», agrega Knuckles con la voz temblorosa de emoción.
     space_between_words: 3
-  - text: q
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'q q          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: q
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page18.tif
 - type: chapter
@@ -306,11 +522,23 @@ pages:
       chiquito, pero tienes el corazón más grande del mundo. Reconozco que tú eres
       realmente el más valiente y generoso», le dice regalándole una flor.
     space_between_words: 3
-  - text: r
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'r r          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: r
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page19.tif
 - type: text_only
@@ -320,11 +548,23 @@ pages:
       con amigos así, siempre estaremos bien», responde Juan José sonriendo hasta
       las orejas.
     space_between_words: 3
-  - text: s
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 's s          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: s
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page20.tif
 - type: text_only
@@ -333,11 +573,23 @@ pages:
       antiguo cubierto de flores silvestres. Con mucho amor, Juan José coloca el cristal
       en su lugar. «Este tesoro protege a todos los que amamos», explica con ternura.
     space_between_words: 3
-  - text: t
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 't t          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: t
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page21.tif
 - type: chapter
@@ -349,11 +601,23 @@ pages:
       sus manitas sobre él y prometen juntos: «Siempre estaremos unidos, en las buenas
       y en las malas». Son un equipo único, especial e inseparable.'
     space_between_words: 3
-  - text: u
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'u u          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: u
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page22.tif
 - type: text_only
@@ -362,11 +626,23 @@ pages:
       y bonito», dice. «La valentía verdadera viene del corazón y del amor, no de
       los músculos». Knuckles asiente, con el corazón lleno de cariño.
     space_between_words: 3
-  - text: v
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'v v          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: v
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page23.tif
 - type: text_only
@@ -375,11 +651,23 @@ pages:
       personas les sirven una torre enorme de wafles calientes con miel dorada y mantequilla
       derretida. «¡Mmm, qué delicia!», exclama Knuckles saboreando cada mordida.
     space_between_words: 3
-  - text: w
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'w w          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: w
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page24.tif
 - type: chapter
@@ -392,11 +680,23 @@ pages:
       con las baquetas. Sonic y Knuckles bailan dando vueltas. Todos los niños del
       pueblo aplauden y cantan.
     space_between_words: 3
-  - text: x
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'x x          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: x
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page25.tif
 - type: text_only
@@ -406,11 +706,23 @@ pages:
       mirando las estrellas que titilan. Sus amigos se acuestan a su lado, cansaditos
       pero muy felices.
     space_between_words: 3
-  - text: y
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'y y          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: y
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page26.tif
 - type: text_only
@@ -420,11 +732,23 @@ pages:
       suavecito a lo lejos. «Fue el mejor día de mi vida», susurra Juan José. Sus
       amigos sonríen dormiditos.
     space_between_words: 3
-  - text: z
-    font_size: 500
+    fixed: true
+    fixed_y: 150
   - text: 'z z          '
     font: fonts/ColeCarreira.ttf
-    font_size: 260
+    font_size: 240
+    text_color:
+    - 180
+    - 180
+    - 180
+    render_guides: true
+    fixed: true
+    fixed_y: 450
+  - text: z
+    text_align: center
+    font_size: 480
+    fixed: true
+    fixed_y: 850
 - type: image_only
   image: images/page27.tif
 - type: cover

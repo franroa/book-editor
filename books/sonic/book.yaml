@@ -1,0 +1,1132 @@
+title: La Aventura de Juan José y Sonic
+author: Fran Roa Prieto
+global:
+  text-only:
+    font: fonts/Borel-Regular.ttf
+    font_size: 40
+    text_color:
+      - 40
+      - 30
+      - 20
+    background_color:
+      - 255
+      - 255
+      - 255
+  chapter:
+    font: fonts/Borel-Regular.ttf
+    font_size: 60
+    text_color:
+      - 40
+      - 30
+      - 20
+    background_color:
+      - 245
+      - 240
+      - 230
+    margin: 60
+  cover:
+    font_title: fonts/Borel-Regular.ttf
+    font_size_title: 40
+    text_color:
+      - 255
+      - 252
+      - 240
+    text_opacity: 0.95
+    text_position: bottom_center
+    text_margin: 60
+pages:
+  - type: cover
+    side: front
+    image: books/sonic/images/a4/cover.png
+    title: La Aventura de Juan José y Sonic
+    author: Fran García
+  - type: image_only
+    image: books/sonic/images/a4/belongs_to.png
+  - type: text_only
+    paragraphs:
+      - text: Introducción
+        font_size: 70
+        text_align: center
+      - text: <text>
+        space_between_words: 3
+  - type: chapter
+    paragraphs:
+      - text: 1. El Comienzo de la Aventura
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "1 1          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: "1"
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: text_only
+    paragraphs:
+      - text:
+          "En el principio, antes de que existieran las estrellas y los sueños, Dios
+          creó una luz muy especial. No era una luz cualquiera: era una luz de amor, de
+          amistad y de esperanza. Dios la guardó en un pequeño cristal brillante y la
+          envió al mundo para que cuidara de los corazones puros.
+
+
+          Este cristal buscaba a alguien especial, un niño con un corazón grande y valiente.
+          Y lo encontró: se llama Juan José."
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "a a          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: a
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page01.png
+  - type: text_only
+    paragraphs:
+      - text:
+          "Al amanecer, caminaba sonriente Juan José, agarrando su mochila azul del
+          cole, cuando Sonic aparece saltando alegre: «¡Buenos días! ¡Vamos en busca de
+          alguna aventura!». «¡Claro, Sonic!», responde animado, y corriendo avanzan por
+          el camino."
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "b b          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: b
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page02.png
+  - type: text_only
+    paragraphs:
+      - text:
+          Pero algo malo está pasando, pues bajo las nubes, el malvado Eggman los
+          observa desde su base con un plan malvado. Quiere robar el bonito y brillante
+          cristal de la mochila de Juan José.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "c c          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: c
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page03.png
+  - type: text_only
+    paragraphs:
+      - text: "---------  Fin del capitulo 1 ---------"
+        text_align: center
+      - text: "a a          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "b b          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "c c          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+  - type: chapter
+    paragraphs:
+      - text: 1. El Comienzo de la Aventura
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "2 2          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: "2"
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: text_only
+    paragraphs:
+      - text:
+          "Eggman corre y encuentra a Knuckles en el camino. Entonces le cuenta una
+          mentira: «Ese chico llamado Juan Jose me ha robado algo muy importante. ¡Ayúdame
+          a recuperarlo, por favor!»."
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "d d          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: d
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page04.png
+  - type: text_only
+    paragraphs:
+      - text:
+          Sonic y Juan José siguen su camino ignorantes de la situacion, cuando delante
+          de ellos aparece Knuckles dando un gran salto. En un denodado intento de causar
+          daño a Juanjo, lanza un golpe, pero Sonic le defiende.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "e e          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: e
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page05.png
+  - type: text_only
+    paragraphs:
+      - text:
+          En la pelea, Knuckles empuja a Sonic. El pobre erizo cae al suelo con estrellas
+          en los ojos. Entonces Knuckles toma el cristal de la mochila. No sabe que Eggman
+          lo está engañando.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "f f          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: f
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page06.png
+  - type: text_only
+    paragraphs:
+      - text: "---------  Fin del capitulo 2 ---------"
+        text_align: center
+      - text: "d d          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "e e          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "f f          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+  - type: chapter
+    paragraphs:
+      - text: 2. La Tristeza y la Determinación
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "3 3          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: "3"
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: text_only
+    paragraphs:
+      - text:
+          "Knuckles vuela hacia la base flotante. Eggman lo felicita fingiendo ser
+          su amigo: «¡Fantástico, fuerte compañero!». Por dentro festeja su plan mientras
+          suben a su nave con el fabuloso cristal."
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "g g          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: g
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page07.png
+  - type: text_only
+    paragraphs:
+      - text:
+          "Juan José ve la nave alejarse con lágrimas en los ojos. Pero luego respira
+          profundo recordando que es un guerrero. Se seca las lágrimas y grita con ganas:
+          «¡No te preocupes, Sonic! ¡Vamos a recuperar mi cristal!»."
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "h h          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: h
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page08.png
+  - type: text_only
+    paragraphs:
+      - text:
+          Los dos mejores amigos corren juntos hacia la base. Encuentran una entrada
+          oculta entre los hierros oxidados. «Somos los héroes de esta historia», susurra
+          Juan José con firmeza.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "i i          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: i
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page09.png
+  - type: text_only
+    paragraphs:
+      - text: "---------  Fin del capitulo 3 ---------"
+        text_align: center
+      - text: "g g          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "h h          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "i i          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+  - type: chapter
+    paragraphs:
+      - text: 3. La Confrontación
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "4 4          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: "4"
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: text_only
+    paragraphs:
+      - text:
+          Dos robots custodian el pasillo interior. A Juan José se le ocurre una idea
+          inusual. Con ingenio increíble, usa un espejo de su mochila para iluminar e
+          impactar los sensores y... ¡Los robots se duermen!
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "j j          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: j
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page10.png
+  - type: text_only
+    paragraphs:
+      - text:
+          "Juan José abre una puerta y encuentra a Knuckles mirando un monitor brillante.
+          «¡Espera, Knuckles! Somos amigos. Es mejor que estemos juntos; mira esa pantalla:
+          Eggman se ríe de ti. ¡Te está jugando una mala pasada!»."
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "k k          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: k
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page11.png
+  - type: text_only
+    paragraphs:
+      - text:
+          Knuckles mira la pantalla y su corazón se pone triste kilo a kilo. Se da
+          cuenta de que lo han engañado. «Lo siento muchísimo, de verdad», dice devolviendo
+          el cristal a Juan José.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "l l          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: l
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page12.png
+  - type: text_only
+    paragraphs:
+      - text: "---------  Fin del capitulo 4 ---------"
+        text_align: center
+      - text: "j j          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "k k          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "l l          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+  - type: chapter
+    paragraphs:
+      - text: 4. La Victoria del Equipo
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "5 5          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: "5"
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: text_only
+    paragraphs:
+      - text:
+          Juan José toma el cristal con las dos manos y lo abraza feliz. Una luz limpia,
+          linda y brillante llena todo el cuarto. «No te preocupes, Knuckles, lo importante
+          es que ahora eres mi amigo de verdad», le dice con una sonrisa.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "m m          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: m
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page13.png
+  - type: text_only
+    paragraphs:
+      - text:
+          En ese momento, Eggman los ve en su monitor y pega un grito. «¡Nooo! ¡Recuperaron
+          el cristal!». Su sonrisa mala se marchita como una flor. El miedo lo hace temblar
+          mucho mientras murmura nervioso.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "n n          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: n
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page14.png
+  - type: text_only
+    paragraphs:
+      - text:
+          «¡Ya nunca más me engañará!», dice Knuckles con nueva fuerza en su corazón.
+          «Ahora conozco la verdad y quiero ayudaros. No dejaré que nadie nos quite el
+          cristal».
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "ñ ñ          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: ñ
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page15.png
+  - type: text_only
+    paragraphs:
+      - text: "---------  Fin del capitulo 5 ---------"
+        text_align: center
+      - text: "m m          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "n n          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "ñ ñ          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+  - type: chapter
+    paragraphs:
+      - text: 5. La Fuga de Eggman
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "6 6          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: "6"
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: text_only
+    paragraphs:
+      - text:
+          "De pronto suenan las alarmas. Robots hambrientos correan hacia ellos haciendo
+          ruidos raros. Juan José tiene un plan: se hace pasar por uno de los camareros
+          y les prepara ñoquis. ¡Los robots se distraen comiendo!"
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "o o          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: o
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page16.png
+  - type: text_only
+    paragraphs:
+      - text:
+          "Los tres amigos organizan la salida: llegan a la sala de control donde
+          está la máquina de Eggman. «¡Ahora o nunca!», grita Sonic. Él y Knuckles la
+          golpean e inhabilitan y la dejan completamente obsoleta. ¡Todo vuelve al orden!"
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "p p          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: p
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page17.png
+  - type: text_only
+    paragraphs:
+      - text:
+          "La base empieza a hacer ruidos como pum-pum-pum. Eggman escapa volando
+          en su cápsula, haciendo pucheros. Desde la puerta, Juan José se pone la mano
+          en el pecho y promete: «Siempre protegeré la paz con mi cristal»."
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "q q          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: q
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page18.png
+  - type: text_only
+    paragraphs:
+      - text: "---------  Fin del capitulo 6 ---------"
+        text_align: center
+      - text: "o o          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "p p          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "q q          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+  - type: chapter
+    paragraphs:
+      - text: 6. La Amistad Verdadera
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "7 7          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: "7"
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: text_only
+    paragraphs:
+      - text:
+          Afuera, los tres queridos amigos se dan un abrazo enorme. «¡Si que ha sido
+          una aventura!», dice Juan José riendo. «Ganamos porque nos queremos mucho»,
+          agrega Knuckles con la voz temblorosa de emoción.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "r r          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: r
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page19.png
+  - type: text_only
+    paragraphs:
+      - text:
+          Knuckles se acerca a Juan José y lo mira con mucho cariño. «Eres un niño,
+          pero tienes el corazón más grande del mundo, y reconozco que tú eres realmente
+          valiente y generoso», le dice regalándole su "medalla del rey".
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "s s          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: s
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page20.png
+  - type: text_only
+    paragraphs:
+      - text:
+          Caminan de regreso a Green Hill dando saltos. El sol cálido brilla sobre
+          ellos como un abrazo. «Ahora estamos a salvo y seguros», suspira Sonic. «Sí,
+          con amigos así, siempre estaremos bien», responde Juan José sonriendo hasta
+          las orejas.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "t t          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: t
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page21.png
+  - type: text_only
+    paragraphs:
+      - text: "---------  Fin del capitulo 7 ---------"
+        text_align: center
+      - text: "r r          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "s s          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "t t          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+  - type: chapter
+    paragraphs:
+      - text: 7. La Celebración
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "8 8          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: "8"
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: text_only
+    paragraphs:
+      - text:
+          Llegan a una colina especial con pasto suave. «Este tesoro protege a todos
+          los que amamos», explica Juan José con ternura.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "u u          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: u
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page22.png
+  - type: text_only
+    paragraphs:
+      - text:
+          "Los tres amigos hacen un círculo de abrazos alrededor del cristal. Unen
+          sus manos sobre él y prometen: «Siempre estaremos unidos, en las buenas y en
+          las malas». Son un equipo único, especial e inseparable."
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "v v          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: v
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page23.png
+  - type: text_only
+    paragraphs:
+      - text:
+          Juan José abraza a sus dos amigos con fuerza. «Hoy aprendimos algo muy valioso
+          y bonito», dice. «La valentía verdadera viene del corazón y del amor, no de
+          los músculos». Knuckles asiente, con el corazón lleno de cariño.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "w w          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: w
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page24.png
+  - type: text_only
+    paragraphs:
+      - text: "---------  Fin del capitulo 8 ---------"
+        text_align: center
+      - text: "u u          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "v v          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+      - text: "w w          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+  - type: chapter
+    paragraphs:
+      - text: 8. La Paz y la Reflexión
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "9 9          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: "9"
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: text_only
+    paragraphs:
+      - text:
+          Para celebrar su aventura, van al pueblo donde todos los quieren. Las personas
+          les sirven una torre enorme de wafles calientes con miel dorada y mantequilla
+          derretida. «¡Mmm, qué delicia!», exclama Knuckles saboreando cada bocado.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "x x          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: x
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page25.png
+  - type: text_only
+    paragraphs:
+      - text:
+          Después del postre, deciden celebrarlo. Juan José saca su xilófono y toca
+          melodías bonitas con las baquetas. Sonic y Knuckles bailan dando vueltas. Todos
+          los niños del pueblo aplauden y cantan.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "y y          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: y
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page26.png
+  - type: text_only
+    paragraphs:
+      - text:
+          El sol se va a dormir y llega la noche suave como una cobijita. Los tres
+          amigos regresan al campo de flores. Juan José yace sobre la hierba verde y blandita,
+          mirando las estrellas que titilan. Sus amigos se acuestan a su lado, cansados
+          pero muy felices.
+        space_between_words: 3
+        fixed: true
+        fixed_y: 150
+      - text: "z z          "
+        font_size: 240
+        text_color:
+          - 180
+          - 180
+          - 180
+        render_guides: true
+        fixed: true
+        fixed_y: 450
+      - text: z
+        text_align: center
+        font_size: 480
+        fixed: true
+        fixed_y: 850
+  - type: image_only
+    image: books/sonic/images/a4/page27.png
+  - type: text_only
+    paragraphs:
+      - text: a b c d e f g h i j k l m n ñ o p q r s t u v w x y z
+        font_size: 100
+        text_color:
+          - 180
+          - 180
+          - 180
+        fixed: true
+        fixed_y: 370
+      - text: 1 2 3 4 5 6 7 8 9
+        text_align: center
+        font_size: 100
+        text_color:
+          - 180
+          - 180
+          - 180
+        fixed: true
+        fixed_y: 870

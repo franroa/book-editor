@@ -246,7 +246,10 @@ def make_page_config(cfg: Dict[str, Any], mode: str) -> PageConfig:
 
 
 def build(
-    mode: str, book_path: str = "book.yaml", config_path: str = "config.yaml"
+    mode: str,
+    book_path: str = "book.yaml",
+    config_path: str = "config.yaml",
+    output_path: str | None = None,
 ) -> str:
     cfg = load_config(config_path)
     book = load_book(book_path)
@@ -286,21 +289,22 @@ def build(
             converted.append(convert_image_to_cmyk(img, icc_profile=icc))
         rendered = converted
 
-    os.makedirs(f"output/{mode}", exist_ok=True)
-    out_path = f"output/{mode}/book_{mode}.pdf"
+    if output_path is None:
+        output_path = f"output/{mode}/book_{mode}.pdf"
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
 
-    print(f"[book-editor] Assembling PDF → {out_path}")
+    print(f"[book-editor] Assembling PDF → {output_path}")
     build_pdf(
         rendered,
-        out_path,
+        output_path,
         mode=mode,
         dpi=dpi,
         bleed=bleed,
         width_pt=page_cfg.width_pt,
         height_pt=page_cfg.height_pt,
     )
-    print(f"[book-editor] Done! Output: {out_path}")
-    return out_path
+    print(f"[book-editor] Done! Output: {output_path}")
+    return output_path
 
 
 # ---------------------------------------------------------------------------
@@ -310,12 +314,40 @@ def build(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Book Editor — PDF builder")
+    parser.add_argument(
+        "source_folder",
+        nargs="?",
+        default=None,
+        help="Book source folder (e.g. books/rafa). When given, book.yaml and "
+        "output paths are derived automatically.",
+    )
     parser.add_argument("--mode", choices=["draft", "final"], required=True)
-    parser.add_argument("--book", default="book.yaml")
+    parser.add_argument(
+        "--book",
+        default=None,
+        help="Path to book.yaml (overrides source_folder default).",
+    )
     parser.add_argument("--config", default="config.yaml")
     args = parser.parse_args()
+
+    # Derive book path and output path from source_folder when provided
+    if args.source_folder is not None:
+        import pathlib
+
+        src = pathlib.Path(args.source_folder)
+        book_path = str(args.book or src / "book.yaml")
+        output_path = str(src / args.mode / f"book_{args.mode}.pdf")
+    else:
+        book_path = args.book or "book.yaml"
+        output_path = None  # build() will use legacy default
+
     try:
-        build(args.mode, book_path=args.book, config_path=args.config)
+        build(
+            args.mode,
+            book_path=book_path,
+            config_path=args.config,
+            output_path=output_path,
+        )
     except BuildError as e:
         print(f"[ERROR] {e}", file=sys.stderr)
         sys.exit(1)

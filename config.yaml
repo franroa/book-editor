@@ -1,11 +1,11 @@
 # Global constants — do not change without updating build.py
 
 page:
-  # width_pt: 612 # 8.5" × 72 pt/in
-  # height_pt: 612
-  # bleed_pt: 8.5 # 3 mm ≈ 8.504 pt
-  width_pt: 595
-  height_pt: 842
+  width_pt: 612 # 8.5" × 72 pt/in
+  height_pt: 612
+  bleed_pt: 8.5 # 3 mm ≈ 8.504 pt
+  # width_pt: 595 # din-a4
+  # height_pt: 842
 
 draft:
   dpi: 150

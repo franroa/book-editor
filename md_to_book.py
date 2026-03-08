@@ -72,13 +72,15 @@ def _fill_template_legacy(
     template: Dict[str, Any],
     content_items: List[Dict[str, Any]],
     metadata: Dict[str, Any],
+    image_prefix: str = "",
 ) -> Dict[str, Any]:
     """Backward-compat: fill old-style templates with explicit pages: list.
 
     Replaces ``<text>`` in ``paragraphs[0].text`` sequentially using
     content_items.  chapter items fill pages with type=='chapter'; story items
     fill pages with type=='text_only'.  image_only pages are left as-is (the
-    old template already has concrete filenames).
+    old template already has concrete filenames), but ``image_prefix`` is
+    prepended to any ``image`` field so paths resolve from the project root.
     """
     import copy
 
@@ -99,6 +101,9 @@ def _fill_template_legacy(
             elif page.get("type") == "text_only" and story_idx < len(story_texts):
                 paras[0]["text"] = story_texts[story_idx]
                 story_idx += 1
+        # Prepend image_prefix to template-hardcoded image paths
+        if image_prefix and page.get("image"):
+            page["image"] = f"{image_prefix}{page['image']}"
         new_pages.append(page)
     result = dict(template)
     result["pages"] = new_pages
@@ -112,6 +117,7 @@ def fill_template(
     template: Dict[str, Any],
     content_items: List[Dict[str, Any]],
     metadata: Dict[str, Any],
+    image_prefix: str = "",
 ) -> Dict[str, Any]:
     """Build pages dynamically from prototypes in page_templates: section.
 
@@ -130,8 +136,7 @@ def fill_template(
 
     # Old-style template: explicit pages list, no page_templates section
     if "page_templates" not in template:
-        return _fill_template_legacy(template, content_items, metadata)
-
+        return _fill_template_legacy(template, content_items, metadata, image_prefix)
     prototypes = template.get("page_templates", {})
     cover_pages = template.get("pages", [])
 
@@ -142,6 +147,12 @@ def fill_template(
 
     front = copy.deepcopy(cover_pages[0])
     back = copy.deepcopy(cover_pages[-1])
+
+    # Apply image_prefix to cover images
+    if image_prefix:
+        for cover_page in [front, back]:
+            if cover_page.get("image"):
+                cover_page["image"] = f"{image_prefix}{cover_page['image']}"
 
     new_pages = [front]
     img_counter = 1
@@ -160,6 +171,28 @@ def fill_template(
             page["paragraphs"][0]["text"] = text
             new_pages.append(page)
 
+        elif kind == "paragraph":
+            # Text page with title (#### paragraph) - two paragraphs: title + content
+            text_proto = prototypes.get("text_only")
+            if text_proto is None:
+                raise ValueError(
+                    "Template is missing page_templates.text_only prototype."
+                )
+            text_page = copy.deepcopy(text_proto)
+            # Replace paragraphs with title + content
+            text_page["paragraphs"] = [
+                {
+                    "text": item["title"],
+                    "font_size": 70,
+                    "text_align": "center",
+                },
+                {
+                    "text": text,
+                    "space_between_words": 3,
+                },
+            ]
+            new_pages.append(text_page)
+
         elif kind == "story":
             # Text page
             text_proto = prototypes.get("text_only")
@@ -171,18 +204,21 @@ def fill_template(
             text_page["paragraphs"][0]["text"] = text
             new_pages.append(text_page)
 
-            # Image page
-            img_proto = prototypes.get("image_only")
-            if img_proto is None:
-                raise ValueError(
-                    "Template is missing page_templates.image_only prototype."
-                )
-            img_page = copy.deepcopy(img_proto)
-            img_page["image"] = f"images/page{img_counter:02d}.tif"
-            img_counter += 1
-            new_pages.append(img_page)
+            # Image page only if requested (not for "story_no_image")
+            if item.get("include_image", True):
+                img_proto = prototypes.get("image_only")
+                if img_proto is None:
+                    raise ValueError(
+                        "Template is missing page_templates.image_only prototype."
+                    )
+                img_page = copy.deepcopy(img_proto)
+                img_page["image"] = f"{image_prefix}images/page{img_counter:02d}.tif"
+                img_counter += 1
+                new_pages.append(img_page)
 
-    new_pages.append(back)
+    # Only add back cover if it has an image defined
+    if back.get("image"):
+        new_pages.append(back)
 
     result = dict(template)
     result["pages"] = new_pages
@@ -223,6 +259,7 @@ def _split_into_tokens(body: str) -> List[Dict[str, Any]]:
       - {"type": "h1", "text": "..."}
       - {"type": "h2", "text": "..."}
       - {"type": "h3", "text": "..."}
+      - {"type": "h4", "text": "..."}  (#### paragraph title)
       - {"type": "body", "text": "..."}  (non-heading paragraph)
     """
     tokens: List[Dict[str, Any]] = []
@@ -237,7 +274,10 @@ def _split_into_tokens(body: str) -> List[Dict[str, Any]]:
         current_body_lines = []
 
     for line in lines:
-        if line.startswith("### "):
+        if line.startswith("#### "):
+            flush_body()
+            tokens.append({"type": "h4", "text": line[5:].strip()})
+        elif line.startswith("### "):
             flush_body()
             tokens.append({"type": "h3", "text": line[4:].strip()})
         elif line.startswith("## "):
@@ -258,12 +298,14 @@ def _split_into_tokens(body: str) -> List[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 
-def _make_cover(metadata: Dict[str, Any], side: str) -> Dict[str, Any]:
+def _make_cover(
+    metadata: Dict[str, Any], side: str, image_prefix: str = ""
+) -> Dict[str, Any]:
     """Build a cover page entry from frontmatter metadata."""
     entry: Dict[str, Any] = {
         "type": "cover",
         "side": side,
-        "image": f"images/{'cover' if side == 'front' else 'back_cover'}.tif",
+        "image": f"{image_prefix}images/{'cover' if side == 'front' else 'back_cover'}.tif",
     }
     if side == "front":
         entry["title"] = metadata.get("title", "")
@@ -286,12 +328,13 @@ def _make_pages(
     image_index: int,
     active_format: str,
     manual_prompt: Optional[str],
+    image_prefix: str = "",
 ) -> tuple[List[Dict[str, Any]], int]:
     """Build the list of page entries for a single ## Page block.
 
     Returns (entries, new_image_index).
     """
-    image_filename = f"images/page{image_index:02d}.tif"
+    image_filename = f"{image_prefix}images/page{image_index:02d}.tif"
 
     if active_format == "text_and_image_only":
         text_entry: Dict[str, Any] = {
@@ -345,7 +388,7 @@ def _make_pages(
 # ---------------------------------------------------------------------------
 
 
-def parse_markdown(md_text: str) -> Dict[str, Any]:
+def parse_markdown(md_text: str, image_prefix: str = "") -> Dict[str, Any]:
     """Parse a markdown book source into a book.yaml dict."""
     metadata, body = _parse_frontmatter(md_text)
     tokens = _split_into_tokens(body)
@@ -364,6 +407,10 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
     page_text_lines: List[str] = []
     manual_prompt: Optional[str] = None
     in_image_prompt = False
+    current_page_has_image = True  # Track if current ## Page should include image
+    current_paragraph_title: Optional[str] = (
+        None  # Track #### title for paragraph pages
+    )
 
     def flush_page():
         nonlocal \
@@ -373,20 +420,44 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
             manual_prompt, \
             in_image_prompt, \
             content_items, \
-            template_path
+            template_path, \
+            current_page_has_image, \
+            current_paragraph_title
         if not in_page:
             return
         text = "\n".join(page_text_lines).strip()
         if template_path:
-            content_items.append({"kind": "story", "text": text})
+            # Only add content if there's actual text
+            if text:
+                if current_paragraph_title:
+                    # This is a paragraph page (#### title)
+                    content_items.append(
+                        {
+                            "kind": "paragraph",
+                            "title": current_paragraph_title,
+                            "text": text,
+                        }
+                    )
+                else:
+                    content_items.append(
+                        {
+                            "kind": "story",
+                            "text": text,
+                            "include_image": current_page_has_image,
+                        }
+                    )
         else:
             fmt = active_format or "text_and_image_only"
-            new_pages, image_index = _make_pages(text, image_index, fmt, manual_prompt)
+            new_pages, image_index = _make_pages(
+                text, image_index, fmt, manual_prompt, image_prefix
+            )
             pages.extend(new_pages)
         in_page = False
         page_text_lines = []
         manual_prompt = None
         in_image_prompt = False
+        current_page_has_image = True  # Reset for next page
+        current_paragraph_title = None  # Reset paragraph title
 
     i = 0
     while i < len(tokens):
@@ -447,10 +518,12 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
         elif tok["type"] == "h2":
             label = tok["text"]
 
-            if label == "Page":
+            if label == "Page" or label == "Page (No Image)":
                 flush_page()
                 in_page = True
                 in_image_prompt = False
+                # Track whether this page should have an image
+                current_page_has_image = label != "Page (No Image)"
                 i += 1
                 continue
 
@@ -467,6 +540,18 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
                 continue
 
             # Unknown h3 — ignore
+            i += 1
+            continue
+
+        elif tok["type"] == "h4":
+            # #### paragraph title - creates a text_only page with title + text
+            flush_page()
+            if template_path:
+                # Next body text will be the paragraph content
+                # Need to declare nonlocal after flush_page since flush_page also uses it
+                current_paragraph_title = tok["text"]
+                in_page = True
+                page_text_lines = []
             i += 1
             continue
 
@@ -488,7 +573,7 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
     # Build the final dict
     if template_path:
         template = load_template(template_path)
-        result = fill_template(template, content_items, metadata)
+        result = fill_template(template, content_items, metadata, image_prefix)
         return result
 
     result: Dict[str, Any] = {}
@@ -503,7 +588,9 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
 
     # Prepend front cover, append back cover
     all_pages = (
-        [_make_cover(metadata, "front")] + pages + [_make_cover(metadata, "back")]
+        [_make_cover(metadata, "front", image_prefix)]
+        + pages
+        + [_make_cover(metadata, "back", image_prefix)]
     )
     result["pages"] = all_pages
 
@@ -521,7 +608,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     parser.add_argument("source", help="Input Markdown file")
     parser.add_argument(
-        "--output", "-o", default="book.yaml", help="Output path (default: book.yaml)"
+        "--output",
+        "-o",
+        default=None,
+        help="Output path (default: books/<stem>/book.yaml)",
     )
     args = parser.parse_args(argv)
 
@@ -530,15 +620,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"ERROR: Source file not found: {source_path}", file=sys.stderr)
         return 1
 
+    # Derive book folder from input stem (e.g. rafa.md → books/rafa/)
+    book_stem = source_path.stem  # "rafa"
+    image_prefix = f"books/{book_stem}/"  # "books/rafa/"
+
+    if args.output is not None:
+        output_path = Path(args.output)
+    else:
+        output_path = Path("books") / book_stem / "book.yaml"
+
     md_text = source_path.read_text(encoding="utf-8")
 
     try:
-        book_data = parse_markdown(md_text)
+        book_data = parse_markdown(md_text, image_prefix=image_prefix)
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
-    output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     with output_path.open("w", encoding="utf-8") as f:
