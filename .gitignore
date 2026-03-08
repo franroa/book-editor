@@ -13,3 +13,6 @@ __pycache__/
 # Output PDFs
 output/draft/*.pdf
 output/final/*.pdf
+
+# Git worktrees
+.worktrees/
