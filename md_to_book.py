@@ -68,6 +68,46 @@ def load_template(template_path: Path) -> Dict[str, Any]:
         return yaml.safe_load(f)
 
 
+def _fill_template_legacy(
+    template: Dict[str, Any],
+    content_items: List[Dict[str, Any]],
+    metadata: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Backward-compat: fill old-style templates with explicit pages: list.
+
+    Replaces ``<text>`` in ``paragraphs[0].text`` sequentially using
+    content_items.  chapter items fill pages with type=='chapter'; story items
+    fill pages with type=='text_only'.  image_only pages are left as-is (the
+    old template already has concrete filenames).
+    """
+    import copy
+
+    story_texts = [item["text"] for item in content_items if item["kind"] == "story"]
+    chapter_texts = [
+        item["text"] for item in content_items if item["kind"] == "chapter"
+    ]
+    story_idx = 0
+    chapter_idx = 0
+    new_pages = []
+    for page in template.get("pages", []):
+        page = copy.deepcopy(page)
+        paras = page.get("paragraphs", [])
+        if paras and paras[0].get("text") == "<text>":
+            if page.get("type") == "chapter" and chapter_idx < len(chapter_texts):
+                paras[0]["text"] = chapter_texts[chapter_idx]
+                chapter_idx += 1
+            elif page.get("type") == "text_only" and story_idx < len(story_texts):
+                paras[0]["text"] = story_texts[story_idx]
+                story_idx += 1
+        new_pages.append(page)
+    result = dict(template)
+    result["pages"] = new_pages
+    for key in ("title", "author", "isbn"):
+        if key in metadata:
+            result[key] = metadata[key]
+    return result
+
+
 def fill_template(
     template: Dict[str, Any],
     content_items: List[Dict[str, Any]],
@@ -82,8 +122,15 @@ def fill_template(
 
     Front cover (first) and back cover (last) come from the pages: list in the template.
     Metadata (title, author, isbn) overrides template-level keys.
+
+    Old-style templates (no page_templates: section) are handled by
+    _fill_template_legacy() which does simple <text> placeholder substitution.
     """
     import copy
+
+    # Old-style template: explicit pages list, no page_templates section
+    if "page_templates" not in template:
+        return _fill_template_legacy(template, content_items, metadata)
 
     prototypes = template.get("page_templates", {})
     cover_pages = template.get("pages", [])
