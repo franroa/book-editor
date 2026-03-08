@@ -1,0 +1,192 @@
+title: Rafa el Súper Héroe
+author: Fran Roa Prieto
+global:
+  text-only:
+    font: fonts/Borel-Regular.ttf
+    font_size: 40
+    text_color:
+    - 40
+    - 30
+    - 20
+    background_color:
+    - 255
+    - 255
+    - 255
+    text_align: center
+    vertical_align: center
+    margin: 60
+  chapter:
+    font: fonts/Borel-Regular.ttf
+    font_size: 60
+    text_color:
+    - 40
+    - 30
+    - 20
+    background_color:
+    - 245
+    - 240
+    - 230
+    text_align: center
+    vertical_align: center
+    margin: 60
+  cover:
+    font_title: fonts/Borel-Regular.ttf
+    font_size_title: 40
+    text_color:
+    - 255
+    - 252
+    - 240
+    text_opacity: 0.95
+    text_position: bottom_center
+    text_margin: 60
+pages:
+- type: cover
+  side: front
+  image: images/cover.tif
+  title: Rafa el Súper Héroe
+  author: Fran Roa Prieto
+- type: text_only
+  paragraphs:
+  - text: 'Hace mucho, mucho tiempo, nació el Dragón Negro en lo más oscuro del mundo.
+      Este dragón malo es diferente a todos: no come oro ni tesoros, solo come sonrisas.
+      Pero no cualquier sonrisa, solo las de las niñas más bonitas y alegres. Cuando
+      se come una sonrisa, esa niña ya no puede volver a sonreír. El Dragón Negro
+      vive en un castillo de piedra negra, rodeado de nubes oscuras y rayos. Nadie
+      había podido vencerlo. Era muy fuerte y muy malo. Todos le tenían mucho miedo.'
+    space_between_words: 3
+- type: image_only
+  image: images/page01.tif
+- type: chapter
+  paragraphs:
+  - text: 1. Rafa y su Misión
+    space_between_words: 3
+- type: text_only
+  paragraphs:
+  - text: Rafa es un niño muy valiente. Un día, un dragón malvado se llevó la sonrisa
+      de Candela, su hermanita. Rafa rezó a Jesús. Entonces Jesús vino a ayudarlo
+      envuelto en una luz hermosa.
+    space_between_words: 3
+- type: image_only
+  image: images/page02.tif
+- type: text_only
+  paragraphs:
+  - text: '"Te voy a dar mi armadura especial," le dijo Jesús con amor. Primero le
+      dio un cinturón que brilla. Es el cinturón de decir la verdad.'
+    space_between_words: 3
+- type: image_only
+  image: images/page03.tif
+- type: text_only
+  paragraphs:
+  - text: Tambien le dio el armadura que le ayuda a ser bueno
+    space_between_words: 3
+- type: image_only
+  image: images/page04.tif
+- type: text_only
+  paragraphs:
+  - text: Le puso un casco brillante en la cabeza para auyentar el miedo. El casco
+      le mantendria siempre a salvo.
+    space_between_words: 3
+- type: image_only
+  image: images/page05.tif
+- type: text_only
+  paragraphs:
+  - text: 'En un brazo, un escudo muy fuerte: nada puede romperlo. Y en la otra mano,
+      una espada de luz, la Palabra de Dios. Rafa ya está listo. Va a buscar al dragón
+      para salvar a Candela.'
+    space_between_words: 3
+- type: image_only
+  image: images/page06.tif
+- type: chapter
+  paragraphs:
+  - text: 2. El Camino al Castillo
+    space_between_words: 3
+- type: text_only
+  paragraphs:
+  - text: En el bosque, unas sombras le dicen mentiras, le dicen que conseguira recuperar
+      la sonrisa de Candela. Pero su cinturón de la Verdad brilla y las sombras se
+      van.
+    space_between_words: 3
+- type: image_only
+  image: images/page07.tif
+- type: text_only
+  paragraphs:
+  - text: Llega a un río grande con aguas revueltas y enfadadas. Rafa levanta su escudo
+      y el agua se calma.
+    space_between_words: 3
+- type: image_only
+  image: images/page08.tif
+- type: text_only
+  paragraphs:
+  - text: Mas tarde llega a una montaña con una espesa niebla que le impide avanzar,
+      pero su casco brilla y puede ver bien.
+    space_between_words: 3
+- type: image_only
+  image: images/page09.tif
+- type: text_only
+  paragraphs:
+  - text: 'Entonces aparecen tres gigantes de piedra. ¡Son muy grandes! Pero Rafa
+      no tiene miedo. Levanta su espada y dice: "¡Dios me ayuda!" Los gigantes se
+      caen como arena.'
+    space_between_words: 3
+- type: image_only
+  image: images/page10.tif
+- type: text_only
+  paragraphs:
+  - text: Pasa por un valle oscuro. Su armadura brilla y encuentra el camino.
+    space_between_words: 3
+- type: image_only
+  image: images/page11.tif
+- type: text_only
+  paragraphs:
+  - text: ¡Mira! Ya ve el castillo del dragón. Es negro y tiene rayos. Rafa sigue
+      adelante.
+    space_between_words: 3
+- type: image_only
+  image: images/page12.tif
+- type: chapter
+  paragraphs:
+  - text: 3. La Victoria
+    space_between_words: 3
+- type: text_only
+  paragraphs:
+  - text: El dragón sale. Es grande y feo. "¡No te daré a tu hermana!" grita el dragón.
+    space_between_words: 3
+- type: image_only
+  image: images/page13.tif
+- type: text_only
+  paragraphs:
+  - text: El dragón lanza fuego negro. Rafa levanta su escudo y el fuego se convierte
+      en luz.
+    space_between_words: 3
+- type: image_only
+  image: images/page14.tif
+- type: text_only
+  paragraphs:
+  - text: '"¡En el nombre de Jesús, suelta a mi hermana!" grita Rafa con su espada,
+      que se pone a brillar. El dragon da un salto para atras y gritando de dolor
+      en los ojos huye muy lejos.'
+    space_between_words: 3
+- type: image_only
+  image: images/page15.tif
+- type: text_only
+  paragraphs:
+  - text: El castillo feo se vuelve un jardín con flores. ¡Y ahí está Candela sonriendo!
+    space_between_words: 3
+- type: image_only
+  image: images/page16.tif
+- type: text_only
+  paragraphs:
+  - text: Rafa abraza a su hermanita. Su risa es tan bonita que todos están felices.
+    space_between_words: 3
+- type: image_only
+  image: images/page17.tif
+- type: text_only
+  paragraphs:
+  - text: Jesús vuelve a aparecer sonriendo. "Muy bien, Rafa. Siempre estaré contigo."
+      Rafa ha aprendido que con Jesús y su armadura especial, puede hacer cosas increíbles.
+    space_between_words: 3
+- type: image_only
+  image: images/page18.tif
+- type: cover
+  side: back
+  image: images/back_cover.tif
