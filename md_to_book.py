@@ -70,60 +70,81 @@ def load_template(template_path: Path) -> Dict[str, Any]:
 
 def fill_template(
     template: Dict[str, Any],
-    story_texts: List[str],
-    chapter_texts: List[str],
+    content_items: List[Dict[str, Any]],
     metadata: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Fill a template with story text, replacing <text> placeholders and chapter texts."""
+    """Build pages dynamically from prototypes in page_templates: section.
+
+    For each item in content_items (ordered list of {"kind": "story"|"chapter", "text": ...}):
+    - "chapter" → clone chapter prototype, inject text
+    - "story"   → clone text_only prototype (inject text) + clone image_only prototype
+                  (inject sequential images/pageNN.tif filename)
+
+    Front cover (first) and back cover (last) come from the pages: list in the template.
+    Metadata (title, author, isbn) overrides template-level keys.
+    """
+    import copy
+
+    prototypes = template.get("page_templates", {})
+    cover_pages = template.get("pages", [])
+
+    if len(cover_pages) < 2:
+        raise ValueError(
+            "Template pages: must contain at least two cover entries (front and back)."
+        )
+
+    front = copy.deepcopy(cover_pages[0])
+    back = copy.deepcopy(cover_pages[-1])
+
+    new_pages = [front]
+    img_counter = 1
+
+    for item in content_items:
+        kind = item["kind"]
+        text = item["text"]
+
+        if kind == "chapter":
+            proto = prototypes.get("chapter")
+            if proto is None:
+                raise ValueError(
+                    "Template is missing page_templates.chapter prototype."
+                )
+            page = copy.deepcopy(proto)
+            page["paragraphs"][0]["text"] = text
+            new_pages.append(page)
+
+        elif kind == "story":
+            # Text page
+            text_proto = prototypes.get("text_only")
+            if text_proto is None:
+                raise ValueError(
+                    "Template is missing page_templates.text_only prototype."
+                )
+            text_page = copy.deepcopy(text_proto)
+            text_page["paragraphs"][0]["text"] = text
+            new_pages.append(text_page)
+
+            # Image page
+            img_proto = prototypes.get("image_only")
+            if img_proto is None:
+                raise ValueError(
+                    "Template is missing page_templates.image_only prototype."
+                )
+            img_page = copy.deepcopy(img_proto)
+            img_page["image"] = f"images/page{img_counter:02d}.tif"
+            img_counter += 1
+            new_pages.append(img_page)
+
+    new_pages.append(back)
+
     result = dict(template)
-
-    pages = result.get("pages", [])
-    text_idx = 0
-    chapter_idx = 0
-
-    new_pages = []
-    for page in pages:
-        page = dict(page)
-        if page.get("type") == "text_only":
-            paragraphs = page.get("paragraphs", [])
-            new_paragraphs = []
-            for para in paragraphs:
-                para = dict(para)
-                if para.get("text") == "<text>":
-                    if text_idx < len(story_texts):
-                        para["text"] = story_texts[text_idx]
-                        text_idx += 1
-                    else:
-                        para["text"] = ""
-                new_paragraphs.append(para)
-            page["paragraphs"] = new_paragraphs
-        elif page.get("type") == "chapter":
-            paragraphs = page.get("paragraphs", [])
-            if paragraphs:
-                new_paragraphs = []
-                for para in paragraphs:
-                    para = dict(para)
-                    if para.get("text") == "<text>":
-                        if chapter_idx < len(chapter_texts):
-                            para["text"] = chapter_texts[chapter_idx]
-                            chapter_idx += 1
-                        else:
-                            para["text"] = ""
-                    new_paragraphs.append(para)
-                page["paragraphs"] = new_paragraphs
-            elif chapter_idx < len(chapter_texts):
-                page["text"] = chapter_texts[chapter_idx]
-                chapter_idx += 1
-        new_pages.append(page)
-
     result["pages"] = new_pages
+    # Remove page_templates from output — it's internal
+    result.pop("page_templates", None)
 
-    if "title" in metadata:
-        result["title"] = metadata["title"]
-    if "author" in metadata:
-        result["author"] = metadata["author"]
-    if "isbn" in metadata:
-        result["isbn"] = metadata["isbn"]
+    for key in ("title", "author", "isbn"):
+        if key in metadata:
+            result[key] = metadata[key]
 
     return result
 
