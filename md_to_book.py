@@ -286,8 +286,9 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
     template_path: Optional[Path] = None
     current_chapter: str = ""
     pages: List[Dict[str, Any]] = []
-    story_texts: List[str] = []  # For template mode
-    chapter_texts: List[str] = []  # For template mode - chapter titles
+    content_items: List[
+        Dict[str, Any]
+    ] = []  # For template mode: ordered story+chapter items
     image_index = 1  # sequential counter for images/pageNN.tif
 
     # State machine for ## Page blocks
@@ -303,14 +304,13 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
             page_text_lines, \
             manual_prompt, \
             in_image_prompt, \
-            story_texts, \
-            template_path, \
-            chapter_texts
+            content_items, \
+            template_path
         if not in_page:
             return
         text = "\n".join(page_text_lines).strip()
         if template_path:
-            story_texts.append(text)
+            content_items.append({"kind": "story", "text": text})
         else:
             fmt = active_format or "text_and_image_only"
             new_pages, image_index = _make_pages(text, image_index, fmt, manual_prompt)
@@ -364,7 +364,7 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
                     else:
                         current_chapter = ""
                 if template_path:
-                    chapter_texts.append(current_chapter)
+                    content_items.append({"kind": "chapter", "text": current_chapter})
                 else:
                     pages.append(_make_chapter(current_chapter))
                 i += 1
@@ -420,7 +420,7 @@ def parse_markdown(md_text: str) -> Dict[str, Any]:
     # Build the final dict
     if template_path:
         template = load_template(template_path)
-        result = fill_template(template, story_texts, chapter_texts, metadata)
+        result = fill_template(template, content_items, metadata)
         return result
 
     result: Dict[str, Any] = {}
